@@ -1,0 +1,36 @@
+{
+  "name": "unilibs-ts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "unilibs TS monorepo (pnpm workspace): @unilibs/base shared primitives / @unilibs/rest REST standard carrier / @unilibs/testing contract assertions / @unilibs/iam authentication domain (Local IAM kernel)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-ts/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "lint": "oxlint packages/*/src --quiet && node scripts/check-single-export.mjs",
+    "format": "oxfmt packages/*/src",
+    "publish:dist": "node scripts/publish-dist.mjs",
+    "pack:local": "node scripts/pack-local.mjs",
+    "publish:npm": "pnpm -r build && pnpm -r publish --no-git-checks"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "oxfmt": "^0.70.0",
+    "oxlint": "^1.86.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

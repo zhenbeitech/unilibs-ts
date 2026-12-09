@@ -1,0 +1,5 @@
+{
+  "$comment": "统一错误体 golden 样例（REST_API_STANDARD §八）。键集 ⊆ {code,msg,trace_id}；业务子码 5 位形态（40901 = HTTP 409 + 子码 01）。",
+  "withTrace": { "code": 40901, "msg": "capability not enabled: wecom", "trace_id": "req-7f3a2b" },
+  "withoutTrace": { "code": 400, "msg": "手机号格式非法" }
+}

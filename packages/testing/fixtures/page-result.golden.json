@@ -1,0 +1,10 @@
+{
+  "$comment": "PageResult 信封 golden 样例（REST_API_STANDARD §四.4/§六.2）。Java 侧 PagesTest 与 TS 侧 @unilibs/ts/testing 共同引用本文件，防双实现漂移。total=137/size=20 → pages=⌈137/20⌉=7。",
+  "sample": {
+    "data": [
+      { "uuid": "0f8fad5b-d9cb-469f-a165-70867728950e", "name": "样例行一", "created_at": "2026-10-05T10:00:00" },
+      { "uuid": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "name": "样例行二", "created_at": "2026-10-05T11:30:00" }
+    ],
+    "pagination": { "total": 137, "size": 20, "current": 2, "pages": 7 }
+  }
+}

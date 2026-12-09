@@ -1,0 +1,68 @@
+{
+  "name": "@unilibs/rest",
+  "version": "0.7.0",
+  "description": "NestJS carrier of the unilibs REST API standard: pagination/cursor envelopes, RSQL query protocol, unified error body, snake_case serialization pipes, OpenAPI snake-case transform, and an outbound fetch client",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-ts/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint src/ --quiet"
+  },
+  "dependencies": {
+    "@unilibs/base": "workspace:*",
+    "camelcase-keys": "^10.0.3",
+    "snakecase-keys": "9.0.2",
+    "undici": "^8.10.2"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=9 <13",
+    "@nestjs/swagger": ">=6 <14",
+    "@nestjs/throttler": ">=5 <7",
+    "class-transformer": ">=0.5",
+    "class-validator": ">=0.13",
+    "rxjs": "^7"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/throttler": {
+      "optional": false
+    },
+    "@nestjs/swagger": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.1.0",
+    "@nestjs/swagger": "^12.0.2",
+    "@nestjs/throttler": "^6.7.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.15.1",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "@unilibs/iam",
+  "version": "0.7.0",
+  "description": "IAM authentication kit for NestJS services: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling), a NestJS guard skeleton, and a uIAM adapter client",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-ts/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./nest": {
+      "types": "./dist/nest/index.d.ts",
+      "default": "./dist/nest/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint src/ --quiet"
+  },
+  "dependencies": {
+    "@unilibs/base": "workspace:*",
+    "bcryptjs": "^3.0.2",
+    "jose": "^6.2.12",
+    "reflect-metadata": "^0.2.2"
+  },
+  "peerDependencies": {
+    "@nestjs/common": ">=9 <13"
+  },
+  "peerDependenciesMeta": {
+    "@nestjs/common": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@nestjs/common": "^12.1.0",
+    "@types/node": "^24.0.0",
+    "rxjs": "^7.8.2",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

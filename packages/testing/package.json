@@ -1,0 +1,45 @@
+{
+  "name": "@unilibs/testing",
+  "version": "0.7.0",
+  "description": "Contract assertion helpers and cross-language golden fixtures for the unilibs REST API standard (envelope/error-body shapes, guards against implementation drift)",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-ts.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-ts/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./fixtures/*": "./fixtures/*"
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint src/ --quiet"
+  },
+  "dependencies": {
+    "@unilibs/rest": "workspace:*",
+    "@unilibs/base": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
