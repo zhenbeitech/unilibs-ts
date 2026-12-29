@@ -2,7 +2,7 @@
   "name": "unilibs-ts",
   "version": "0.0.0",
   "private": true,
-  "description": "unilibs TS monorepo (pnpm workspace): @zhenbei/unilibs-ts-base shared primitives / @zhenbei/unilibs-ts-rest REST standard carrier / @zhenbei/unilibs-ts-testing contract assertions / @zhenbei/unilibs-ts-iam authentication domain (Local IAM kernel)",
+  "description": "unilibs TS monorepo (pnpm workspace): @zhenbei/unilibs-base shared primitives / @zhenbei/unilibs-rest REST standard carrier / @zhenbei/unilibs-testing contract assertions / @zhenbei/unilibs-iam authentication domain (Local IAM kernel)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

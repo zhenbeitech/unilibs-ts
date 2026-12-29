@@ -1,5 +1,5 @@
 {
-  "name": "@zhenbei/unilibs-ts-base",
+  "name": "@zhenbei/unilibs-base",
   "version": "0.7.0",
   "description": "Foundation building blocks for NestJS services: BigInt-safe serialization, Snowflake IDs, lenient ISO-8601 time parsing, uuid and plain-object helpers (zero dependencies)",
   "license": "Apache-2.0",

@@ -13,26 +13,28 @@ infrastructure libraries with the same discipline across languages
 
 | Package | Description |
 |---|---|
-| [`@zhenbei/unilibs-ts-base`](packages/base/) | Foundation primitives: BigInt-safe serialization, Snowflake IDs, lenient ISO-8601 time parsing, uuid, plain-object guards. Zero dependencies. |
-| [`@zhenbei/unilibs-ts-rest`](packages/rest/) | Carrier of the unilibs REST API standard: pagination/cursor envelopes, RSQL query protocol, unified error body, snake_case serialization pipes, OpenAPI snake-case transform, outbound fetch client. |
-| [`@zhenbei/unilibs-ts-testing`](packages/testing/) | Contract assertion helpers and cross-language golden fixtures (envelope/error-body shapes) that guard against implementation drift. |
-| [`@zhenbei/unilibs-ts-iam`](packages/iam/) | IAM authentication kit: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling, MFA/tenant gates), a NestJS guard skeleton, and a uIAM adapter client. |
+| [`@zhenbei/unilibs-base`](packages/base/) | Foundation primitives: BigInt-safe serialization, Snowflake IDs, lenient ISO-8601 time parsing, uuid, plain-object guards. Zero dependencies. |
+| [`@zhenbei/unilibs-rest`](packages/rest/) | Carrier of the unilibs REST API standard: pagination/cursor envelopes, RSQL query protocol, unified error body, snake_case serialization pipes, OpenAPI snake-case transform, outbound fetch client. |
+| [`@zhenbei/unilibs-testing`](packages/testing/) | Contract assertion helpers and cross-language golden fixtures (envelope/error-body shapes) that guard against implementation drift. |
+| [`@zhenbei/unilibs-iam`](packages/iam/) | IAM authentication kit: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling, MFA/tenant gates), a NestJS guard skeleton, and a uIAM adapter client. |
 
 All packages share a single version and step together (enforced by
 `scripts/check-single-export.mjs`).
 
 ## Distribution
 
-Two modes are supported:
+Install the packages you need from the public npm registry. For example,
+a NestJS service can install the REST helpers with `pnpm add @zhenbei/unilibs-rest`.
+For a frontend REST client, see [@zhenbei/unilibs-rest-client](https://github.com/zhenbeitech/unilibs-web/tree/main/packages/rest-client).
 
-- **Git tags** (recommended): `node scripts/publish-dist.mjs` builds each
-  package, rewrites cross-package `workspace:*` deps to sibling git-tag
-  references, and publishes tarball contents to `dist/<pkg>` branches tagged
-  `<pkg>-v<version>`. Consumers install directly from the git remote:
-  `pnpm add git+ssh://<remote>#rest-v0.1.0`.
-- **npm packages**: `pnpm publish:npm` builds and publishes all packages to a
-  registry. (Publishing to a public registry is upcoming work; `publishConfig`
-  is intentionally not configured yet.)
+When migrating from the earlier workspace names, replace `@zhenbei/unilibs-ts-<name>`
+with `@zhenbei/unilibs-<name>` in dependencies and imports. The `/nest` and
+`/fixtures/*` subpaths are unchanged.
+
+Maintainers can publish the four packages with `pnpm publish:npm`.
+For Git-based distribution, `node scripts/publish-dist.mjs` prepares
+`dist/<pkg>` branches and `<pkg>-v<version>` tags with sibling dependencies
+pinned to their matching tags.
 
 Local development against consumers can use `pnpm pack:local`, which packs
 each package to `dist-local/<pkg>.tgz` for `file:` installation.

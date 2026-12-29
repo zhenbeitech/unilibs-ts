@@ -1,7 +1,7 @@
 /**
  * 宽松 ISO-8601 时间解析（REST_API_STANDARD §五.4：时间一律 ISO-8601 字符串，不出 epoch）
  *
- * 纯函数（零依赖）：DTO 绑定层的 Transform 工厂在 @zhenbei/unilibs-ts-rest/serialize（那里才有
+ * 纯函数（零依赖）：DTO 绑定层的 Transform 工厂在 @zhenbei/unilibs-rest/serialize（那里才有
  * class-transformer peer）；解析语义统一在此处单点定义：
  *
  * - RFC3339 带时区偏移：`2026-10-06T10:00:00+08:00` / `2026-10-06T02:00:00Z` → 按原时区解析

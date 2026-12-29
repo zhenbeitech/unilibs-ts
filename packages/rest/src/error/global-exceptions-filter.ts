@@ -1,7 +1,7 @@
 import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus, Injectable, Logger } from '@nestjs/common';
 import { ThrottlerException } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { isPlainObject } from '@zhenbei/unilibs-ts-base';
+import { isPlainObject } from '@zhenbei/unilibs-base';
 
 /**
  * 统一错误体（规范 REST_API_STANDARD §八）：除 code/msg/trace_id 外无任何冗余字段

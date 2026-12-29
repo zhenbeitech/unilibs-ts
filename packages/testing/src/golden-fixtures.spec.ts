@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // protocol 域自 rest 根入口取得（0.3.0 单一导出）
-import { Pages } from '@zhenbei/unilibs-ts-rest';
+import { Pages } from '@zhenbei/unilibs-rest';
 // testing
 import { assertPageResultEnvelope } from './assert-page-result.ts';
 import { assertStandardErrorBody } from './assert-error-body.ts';

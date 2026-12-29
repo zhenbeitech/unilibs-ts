@@ -2,7 +2,7 @@ import { BadRequestException, InternalServerErrorException, Logger, ServiceUnava
 // errors
 import type { CustomHttpError } from '../error/custom-http-error.ts';
 // utils
-import { isPlainObjectOrArray } from '@zhenbei/unilibs-ts-base';
+import { isPlainObjectOrArray } from '@zhenbei/unilibs-base';
 import camelcaseKeys from 'camelcase-keys';
 import snakecaseKeys from 'snakecase-keys';
 import { fetch } from 'undici';

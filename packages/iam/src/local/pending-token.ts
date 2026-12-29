@@ -7,7 +7,7 @@
  * （本地开发/测试形态）。
  */
 
-import { newUuid } from '@zhenbei/unilibs-ts-base';
+import { newUuid } from '@zhenbei/unilibs-base';
 
 /** 票据载荷。kind 锁定 'tenant-selection'（后续门种类在此扩展）。 */
 export interface PendingPayload {

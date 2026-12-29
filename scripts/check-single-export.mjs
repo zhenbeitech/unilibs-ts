@@ -4,9 +4,9 @@
  *
  * 标准：每包 exports 的代码口只许一个 "."（types → ./dist/index.d.ts，
  * default → ./dist/index.js，main/types 顶层字段同步）；豁免口按包白名单：
- *   - @zhenbei/unilibs-ts-iam    "./nest"      —— optional peer 隔离（@nestjs/common 为
+ *   - @zhenbei/unilibs-iam    "./nest"      —— optional peer 隔离（@nestjs/common 为
  *     optional peer，桶式再导出会炸纯 DI 消费方的根入口）
- *   - @zhenbei/unilibs-ts-testing "./fixtures/*" —— 跨语言 golden 契约数据口（非代码）
+ *   - @zhenbei/unilibs-testing "./fixtures/*" —— 跨语言 golden 契约数据口（非代码）
  * 家族单一版本：4 包必须同版步进（runtime-kit 漏步进的教训前置到本仓）。
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -14,8 +14,8 @@ import { join } from 'node:path';
 
 const packagesRoot = new URL('../packages/', import.meta.url).pathname;
 const exemptions = {
-  '@zhenbei/unilibs-ts-iam': { './nest': 'optional peer 隔离（@nestjs/common）' },
-  '@zhenbei/unilibs-ts-testing': { './fixtures/*': '跨语言 golden 契约数据口' },
+  '@zhenbei/unilibs-iam': { './nest': 'optional peer 隔离（@nestjs/common）' },
+  '@zhenbei/unilibs-testing': { './fixtures/*': '跨语言 golden 契约数据口' },
 };
 const violations = [];
 const versions = new Map();
@@ -28,6 +28,10 @@ for (const d of readdirSync(packagesRoot).filter((x) => !x.startsWith('.'))) {
   const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
   const name = pkg.name ?? d;
   versions.set(name, pkg.version);
+
+  if (name !== `@zhenbei/unilibs-${d}`) {
+    violations.push(`${d}: 包名应为 @zhenbei/unilibs-${d}，实际为 ${name}`);
+  }
 
   const exports = pkg.exports;
   if (!exports || typeof exports !== 'object') {

@@ -1,4 +1,4 @@
-import { isPlainObject } from '@zhenbei/unilibs-ts-base';
+import { isPlainObject } from '@zhenbei/unilibs-base';
 
 /** 规范错误体（REST_API_STANDARD §八）：除 code/msg/trace_id 外无任何字段 */
 export interface StandardErrorBody {

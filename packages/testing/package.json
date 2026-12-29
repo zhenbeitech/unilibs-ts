@@ -1,5 +1,5 @@
 {
-  "name": "@zhenbei/unilibs-ts-testing",
+  "name": "@zhenbei/unilibs-testing",
   "version": "0.7.0",
   "description": "Contract assertion helpers and cross-language golden fixtures for the unilibs REST API standard (envelope/error-body shapes, guards against implementation drift)",
   "license": "Apache-2.0",
@@ -32,8 +32,8 @@
     "lint": "oxlint src/ --quiet"
   },
   "dependencies": {
-    "@zhenbei/unilibs-ts-rest": "workspace:*",
-    "@zhenbei/unilibs-ts-base": "workspace:*"
+    "@zhenbei/unilibs-rest": "workspace:*",
+    "@zhenbei/unilibs-base": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

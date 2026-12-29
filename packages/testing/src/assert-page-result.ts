@@ -1,5 +1,5 @@
-import { isPlainObject } from '@zhenbei/unilibs-ts-base';
-import type { PageResult } from '@zhenbei/unilibs-ts-rest';
+import { isPlainObject } from '@zhenbei/unilibs-base';
+import type { PageResult } from '@zhenbei/unilibs-rest';
 
 /**
  * 分页信封形状断言（REST 分页契约 `PagesTest` 的 TS 对位物）

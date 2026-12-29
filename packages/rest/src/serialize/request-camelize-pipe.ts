@@ -2,7 +2,7 @@ import { PipeTransform, Injectable, ArgumentMetadata } from '@nestjs/common';
 import { Logger } from '@nestjs/common';
 // utils
 import camelcaseKeys from 'camelcase-keys';
-import { toPlainObjectRecord } from '@zhenbei/unilibs-ts-base';
+import { toPlainObjectRecord } from '@zhenbei/unilibs-base';
 
 /**
  * 请求参数驼峰命名转换管道

@@ -8,7 +8,7 @@
  * 逐字节对齐。
  */
 
-import { newUuid } from '@zhenbei/unilibs-ts-base';
+import { newUuid } from '@zhenbei/unilibs-base';
 
 import {
   ERR_BAD_REQUEST,

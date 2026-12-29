@@ -1,11 +1,11 @@
 import { Transform } from 'class-transformer';
 // base
-import { parseFlexTime } from '@zhenbei/unilibs-ts-base';
+import { parseFlexTime } from '@zhenbei/unilibs-base';
 
 /**
  * 宽松 ISO-8601 时间字段的 DTO 绑定 Transform（REST_API_STANDARD §五.4）
  *
- * 解析语义单点在 @zhenbei/unilibs-ts-base 的 parseFlexTime（RFC3339 带偏移 / 无时区日期时间 /
+ * 解析语义单点在 @zhenbei/unilibs-base 的 parseFlexTime（RFC3339 带偏移 / 无时区日期时间 /
  * 纯日期）；本工厂只做 class-transformer 接线：
  *
  * - 空串/null/undefined → undefined（视为未传）
