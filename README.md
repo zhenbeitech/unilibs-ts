@@ -82,6 +82,21 @@ pnpm format     # oxfmt
 
 Set `FSML_JVM_ROOT` to the unilibs-dsl-kotlin checkout to include the three optional cross-language parity tests.
 
+## npm releases
+
+Branch pushes run the build, lint, type checks, tests and archive checks.
+Only a pushed stable version tag such as `v1.2.3` can publish. The tagged
+commit must be on `main` and the version must match every public package.
+Push the matching tag to both repositories. The Web job waits up to ten
+minutes for the TypeScript dependencies on npm.
+
+Configure each package's npm trusted publisher for
+`zhenbeitech/unilibs-ts`, workflow `publish-npm.yml`, environment `npm`,
+with direct publishing allowed. Restrict the GitHub environment to release
+tags. The publish job uses GitHub OIDC and needs no npm token.
+If a release stops partway through, rerun the failed job. It checks the
+integrity of existing versions before skipping them.
+
 ## License
 
 [Apache-2.0](LICENSE)

@@ -1,0 +1,109 @@
+name: Verify and publish to npm
+run-name: ${{ github.ref_type == 'tag' && 'Publish' || 'Verify' }} ${{ github.ref_name }}
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: npm-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type == 'branch' }}
+
+jobs:
+  verify:
+    if: github.repository == 'zhenbeitech/unilibs-ts'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Check release tag and package versions
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+[.][0-9]+[.][0-9]+$ ]]
+          git merge-base --is-ancestor HEAD origin/main
+          for manifest in packages/*/package.json; do
+            jq -e --arg v "${GITHUB_REF_NAME#v}" '.private or .version == $v' "$manifest" >/dev/null || {
+              echo "::error file=$manifest::Version does not match $GITHUB_REF_NAME"
+              exit 1
+            }
+          done
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - run: npm install -g pnpm@12.31.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - name: Check the release archives
+        run: |
+          pnpm -r pack --pack-destination "$RUNNER_TEMP/packages"
+          cd "$RUNNER_TEMP/packages"
+          for file in *.tgz; do
+            tar -xOzf "$file" package/package.json | jq -e '
+              (.dependencies // {}) | all(.[]; test("^(workspace|catalog|file|link):") | not)
+            ' >/dev/null
+            tar -xOzf "$file" package/package.json | jq -e --arg repo "$GITHUB_REPOSITORY" '
+              (.name | startswith("@zhenbei/unilibs-")) and
+              (.repository.url == ("git+https://github.com/" + $repo + ".git"))
+            ' >/dev/null
+          done
+          sha512sum *.tgz > SHA512SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.ref_type == 'tag'
+        with:
+          name: npm-packages
+          path: ${{ runner.temp }}/packages/
+          if-no-files-found: error
+          retention-days: 7
+          overwrite: true
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26.15.1'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-packages
+      - name: Publish verified archives using npm trusted publishing
+        shell: bash
+        run: |
+          sha512sum --check SHA512SUMS
+          for file in *.tgz; do
+            manifest=$(tar -xOzf "$file" package/package.json)
+            name=$(jq -er '.name | select(test("^@zhenbei/unilibs-[a-z0-9-]+$"))' <<< "$manifest")
+            version=$(jq -er '.version | select(test("^[0-9]+[.][0-9]+[.][0-9]+$"))' <<< "$manifest")
+            repo=$(jq -er '.repository.url' <<< "$manifest")
+            [[ "$repo" == "git+https://github.com/$GITHUB_REPOSITORY.git" ]]
+            [[ "v$version" == "$GITHUB_REF_NAME" ]]
+            expected="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            url="https://registry.npmjs.org/$name/$version"
+            status=$(curl -sS --retry 3 -o version.json -w '%{http_code}' "$url")
+            case "$status" in
+              200) echo "Checking existing $name@$version" ;;
+              404)
+                npm publish "./$file" --ignore-scripts --access public --registry=https://registry.npmjs.org/
+                curl -fsS --retry 5 --retry-all-errors -o version.json "$url"
+                ;;
+              *) echo "Registry returned HTTP $status for $name@$version" >&2; exit 1 ;;
+            esac
+            jq -e --arg digest "$expected" '.dist.integrity == $digest' version.json
+          done
