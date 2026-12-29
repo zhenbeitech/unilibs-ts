@@ -71,7 +71,7 @@ jobs:
     needs: verify
     if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     environment: npm
     permissions:
       contents: read
@@ -101,9 +101,26 @@ jobs:
               200) echo "Checking existing $name@$version" ;;
               404)
                 npm publish "./$file" --ignore-scripts --access public --registry=https://registry.npmjs.org/
-                curl -fsS --retry 5 --retry-all-errors -o version.json "$url"
                 ;;
               *) echo "Registry returned HTTP $status for $name@$version" >&2; exit 1 ;;
             esac
+            if [[ "$status" == 200 ]]; then
+              jq -e --arg digest "$expected" '.dist.integrity == $digest' version.json
+            fi
+          done
+          deadline=$((SECONDS + 1200))
+          for file in *.tgz; do
+            manifest=$(tar -xOzf "$file" package/package.json)
+            name=$(jq -er .name <<< "$manifest")
+            version=$(jq -er .version <<< "$manifest")
+            expected="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+            url="https://registry.npmjs.org/$name/$version"
+            until curl -fsS -o version.json "$url"; do
+              if (( SECONDS >= deadline )); then
+                echo "::error::Timed out waiting for $name@$version" >&2
+                exit 1
+              fi
+              sleep 10
+            done
             jq -e --arg digest "$expected" '.dist.integrity == $digest' version.json
           done
