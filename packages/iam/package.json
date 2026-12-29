@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-iam",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "IAM authentication kit for NestJS services: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling), a NestJS guard skeleton, and a uIAM adapter client",
   "license": "Apache-2.0",
   "repository": {

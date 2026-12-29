@@ -33,6 +33,11 @@ for (const d of readdirSync(packagesRoot).filter((x) => !x.startsWith('.'))) {
     violations.push(`${d}: 包名应为 @zhenbei/unilibs-${d}，实际为 ${name}`);
   }
 
+  // The REST entry point loads Swagger decorators as soon as it is imported.
+  if (d === 'rest' && (!pkg.peerDependencies?.['@nestjs/swagger'] || pkg.peerDependenciesMeta?.['@nestjs/swagger']?.optional)) {
+    violations.push(`${name}: @nestjs/swagger must be a required peer dependency`);
+  }
+
   const exports = pkg.exports;
   if (!exports || typeof exports !== 'object') {
     violations.push(`${name}: 无 exports 字段（裸 main，深度导入不设防）`);

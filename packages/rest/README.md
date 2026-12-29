@@ -3,6 +3,12 @@
 unilibs REST API 标准的 NestJS 执行载体：分页/游标信封、RSQL 查询协议、统一错误体、
 蛇形序列化管道、OpenAPI 蛇形转换、出站 fetch 客户端。
 
+## 安装
+
+在 NestJS 项目中安装 `@zhenbei/unilibs-rest`。分页 DTO 在导入时会加载
+`@nestjs/swagger` 的装饰器，宿主需要提供与 NestJS 版本匹配的 Swagger 依赖。
+使用 0.7.0 的项目需手动安装该依赖，0.7.1 起在 peerDependencies 中声明为必需。
+
 ## 模块一览（单一根入口 `.`）
 
 | 模块 | 内容 |
