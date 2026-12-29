@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-rest",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "NestJS carrier of the unilibs REST API standard: pagination/cursor envelopes, RSQL query protocol, unified error body, snake_case serialization pipes, OpenAPI snake-case transform, and an outbound fetch client",
   "license": "Apache-2.0",
   "repository": {

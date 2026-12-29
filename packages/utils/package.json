@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-utils",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Framework-independent HTTP contracts, query builders, data transformations, logging and plugins for browsers, Node.js, CLIs and SDKs",
   "license": "Apache-2.0",
   "repository": {
