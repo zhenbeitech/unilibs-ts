@@ -4,9 +4,9 @@
  *
  * 标准：每包 exports 的代码口只许一个 "."（types → ./dist/index.d.ts，
  * default → ./dist/index.js，main/types 顶层字段同步）；豁免口按包白名单：
- *   - @unilibs/iam    "./nest"      —— optional peer 隔离（@nestjs/common 为
+ *   - @zhenbei/unilibs-ts-iam    "./nest"      —— optional peer 隔离（@nestjs/common 为
  *     optional peer，桶式再导出会炸纯 DI 消费方的根入口）
- *   - @unilibs/testing "./fixtures/*" —— 跨语言 golden 契约数据口（非代码）
+ *   - @zhenbei/unilibs-ts-testing "./fixtures/*" —— 跨语言 golden 契约数据口（非代码）
  * 家族单一版本：4 包必须同版步进（runtime-kit 漏步进的教训前置到本仓）。
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
@@ -14,8 +14,8 @@ import { join } from 'node:path';
 
 const packagesRoot = new URL('../packages/', import.meta.url).pathname;
 const exemptions = {
-  '@unilibs/iam': { './nest': 'optional peer 隔离（@nestjs/common）' },
-  '@unilibs/testing': { './fixtures/*': '跨语言 golden 契约数据口' },
+  '@zhenbei/unilibs-ts-iam': { './nest': 'optional peer 隔离（@nestjs/common）' },
+  '@zhenbei/unilibs-ts-testing': { './fixtures/*': '跨语言 golden 契约数据口' },
 };
 const violations = [];
 const versions = new Map();

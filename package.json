@@ -2,7 +2,7 @@
   "name": "unilibs-ts",
   "version": "0.0.0",
   "private": true,
-  "description": "unilibs TS monorepo (pnpm workspace): @unilibs/base shared primitives / @unilibs/rest REST standard carrier / @unilibs/testing contract assertions / @unilibs/iam authentication domain (Local IAM kernel)",
+  "description": "unilibs TS monorepo (pnpm workspace): @zhenbei/unilibs-ts-base shared primitives / @zhenbei/unilibs-ts-rest REST standard carrier / @zhenbei/unilibs-ts-testing contract assertions / @zhenbei/unilibs-ts-iam authentication domain (Local IAM kernel)",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -21,7 +21,7 @@
     "format": "oxfmt packages/*/src",
     "publish:dist": "node scripts/publish-dist.mjs",
     "pack:local": "node scripts/pack-local.mjs",
-    "publish:npm": "pnpm -r build && pnpm -r publish --no-git-checks"
+    "publish:npm": "pnpm -r build && pnpm -r publish --no-git-checks --access public --registry=https://registry.npmjs.org/"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",

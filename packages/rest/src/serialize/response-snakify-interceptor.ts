@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 // interceptors
 import { IgnoredPropertyName } from './custom-interceptor-ignore.ts';
 // utils
-import { transformBigIntToString } from '@unilibs/base';
+import { transformBigIntToString } from '@zhenbei/unilibs-ts-base';
 import { instanceToPlain } from 'class-transformer';
 import snakecaseKeys from 'snakecase-keys';
 

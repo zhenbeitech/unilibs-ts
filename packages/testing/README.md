@@ -1,4 +1,4 @@
-# @unilibs/testing
+# @zhenbei/unilibs-ts-testing
 
 REST API 标准的契约断言器与跨语言 golden fixtures：把信封/错误体形状钉死，
 防多语言实现漂移。
@@ -19,13 +19,13 @@ REST API 标准的契约断言器与跨语言 golden fixtures：把信封/错误
 - `error-body.golden.json` —— 统一错误体
 - `rsql-conformance.golden.json` —— RSQL 一致性向量
 
-fixtures 经子路径口分发：`@unilibs/testing/fixtures/<name>.json`。
+fixtures 经子路径口分发：`@zhenbei/unilibs-ts-testing/fixtures/<name>.json`。
 
 ## 用法示例
 
 ```ts
-import { assertPageResultEnvelope, assertStandardErrorBody } from '@unilibs/testing';
-import pageResultGolden from '@unilibs/testing/fixtures/page-result.golden.json';
+import { assertPageResultEnvelope, assertStandardErrorBody } from '@zhenbei/unilibs-ts-testing';
+import pageResultGolden from '@zhenbei/unilibs-ts-testing/fixtures/page-result.golden.json';
 
 const resp = await fetch('/api/v1/customers?page=1&size=20');
 const body = await resp.json();
