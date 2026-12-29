@@ -1,4 +1,4 @@
-import http from 'node:http';
+import nodeHttp from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -28,7 +28,7 @@ describe('UiamIamService——管理面（注册/密码/目录/501 矩阵）', (
   let url = '';
   const state = { batchStatus: 'CREATED', batchFail: false, resetCalls: [] as string[] };
   const hits: { path: string; body: string }[] = [];
-  const srv = http.createServer((req, res) => {
+  const srv = nodeHttp.createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', () => {

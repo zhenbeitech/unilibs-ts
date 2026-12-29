@@ -13,7 +13,7 @@ export const IgnoredPropertyName = Symbol('IgnoredPropertyName');
  * @returns
  */
 export function CustomInterceptorIgnore() {
-  return function (_target: any, _propertyKey: string, descriptor: PropertyDescriptor) {
+  return function (_target: object, _propertyKey: string, descriptor: PropertyDescriptor) {
     descriptor.value[IgnoredPropertyName] = true;
   };
 }

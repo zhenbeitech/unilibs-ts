@@ -1,4 +1,4 @@
-import http from 'node:http';
+import nodeHttp, { type IncomingHttpHeaders, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -20,14 +20,14 @@ async function expectIam(p: Promise<unknown>, code: number): Promise<void> {
 }
 
 interface Responder {
-  (req: http.IncomingMessage, body: string): { status: number; body: unknown } | Promise<{ status: number; body: unknown }>;
+  (req: IncomingMessage, body: string): { status: number; body: unknown } | Promise<{ status: number; body: unknown }>;
 }
 
 /** 起假远端服务端：记录逐请求（路径/头/体），响应由 responder 决定。 */
-function startFake(responder: Responder): Promise<{ url: string; close: () => Promise<void>; hits: { path: string; headers: http.IncomingHttpHeaders; body: string }[] }> {
+function startFake(responder: Responder): Promise<{ url: string; close: () => Promise<void>; hits: { path: string; headers: IncomingHttpHeaders; body: string }[] }> {
   return new Promise((resolve) => {
-    const hits: { path: string; headers: http.IncomingHttpHeaders; body: string }[] = [];
-    const srv = http.createServer((req, res) => {
+    const hits: { path: string; headers: IncomingHttpHeaders; body: string }[] = [];
+    const srv = nodeHttp.createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('end', async () => {

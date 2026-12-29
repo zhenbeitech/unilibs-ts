@@ -19,7 +19,7 @@ export function safeTableData<T extends object>(data?: Array<T>): Array<T> {
   // 检查每个对象的基本字段
   const validatedData = data.map((item) => {
     // 确保每个对象都有 id 字段
-    if (!('id' in item) || !(item as any).id) {
+    if (!('id' in item) || !(item as { id?: unknown }).id) {
       console.warn(`[safeTableData] item missing id:`, item);
       return { ...item, id: generateId() };
     }

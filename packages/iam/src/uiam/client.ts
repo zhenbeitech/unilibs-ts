@@ -540,18 +540,18 @@ export class UiamClient {
   async batchImportUser(u: ImportUser): Promise<string> {
     const machine = await this.s2s.token();
     // 展示性字段空值不上 wire（对位 Go kit 同类实现的 omitempty——服务端按缺省回退，而非存空串）。
-    const item: Record<string, string> = {
+    const payload: Record<string, string> = {
       username: u.username,
       external_id: u.externalId,
       member_type: 'EXTERNAL',
     };
-    if (u.displayName) item.display_name = u.displayName;
-    if (u.email) item.email = u.email;
-    if (u.phone) item.phone = u.phone;
-    if (u.password) item.password = u.password;
+    if (u.displayName) payload.display_name = u.displayName;
+    if (u.email) payload.email = u.email;
+    if (u.phone) payload.phone = u.phone;
+    if (u.password) payload.password = u.password;
     const wire = (await this.http.request('POST', '/admv1/users/batch', {
       bearer: machine,
-      json: { users: [item] },
+      json: { users: [payload] },
     })) as { items?: { status?: string; membership_id?: string; message?: string }[] };
     if (wire.items?.length === 1) {
       const item = wire.items[0]!;

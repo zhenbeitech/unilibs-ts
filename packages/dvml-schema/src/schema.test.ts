@@ -143,7 +143,7 @@ describe('页面 JSON 拒绝矩阵', () => {
   });
 
   it('dataSources request 非法 url/方法拒绝（非 http(s)、POST、多余字段）', () => {
-    const base_ = () => base();
+    const makeBase = () => base();
     const cases = [
       { type: 'request', url: 'ftp://x/y' },
       { type: 'request', url: 'javascript:alert(1)' },

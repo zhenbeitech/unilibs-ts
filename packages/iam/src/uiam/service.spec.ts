@@ -1,4 +1,4 @@
-import http from 'node:http';
+import nodeHttp from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
@@ -69,7 +69,7 @@ function makePlatform() {
   let keyPair: Awaited<ReturnType<typeof generateKeyPair>>;
   let url = '';
   const hits: { method: string; path: string; auth?: string; body: string }[] = [];
-  const srv = http.createServer((req, res) => {
+  const srv = nodeHttp.createServer((req, res) => {
     const chunks: Buffer[] = [];
     req.on('data', (c: Buffer) => chunks.push(c));
     req.on('end', async () => {

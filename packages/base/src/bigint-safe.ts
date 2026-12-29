@@ -4,7 +4,7 @@
  * - 业务记录带 uuid 时，兼容性字段 id 始终映射为 uuid。
  * - 其他 BigInt 字段默认删除，避免 tenantId/agentId 等内部外键泄漏。
  */
-export function transformBigIntToString(obj: any): any {
+export function transformBigIntToString(obj: unknown): unknown {
   if (typeof obj === 'bigint') return obj.toString();
   if (obj instanceof Date) return obj;
   if (Array.isArray(obj)) {
@@ -12,21 +12,22 @@ export function transformBigIntToString(obj: any): any {
   }
 
   if (obj instanceof Object && typeof obj === 'object') {
-    const hasPublicUuid = typeof obj.uuid === 'string';
+    const record = obj as Record<string, unknown>;
+    const hasPublicUuid = typeof record.uuid === 'string';
 
-    for (const key of Object.keys(obj)) {
-      const value = obj[key];
+    for (const key of Object.keys(record)) {
+      const value = record[key];
 
       if (typeof value === 'bigint') {
         if (key === 'id' && hasPublicUuid) {
-          obj[key] = obj.uuid;
+          record[key] = record.uuid;
         } else {
-          delete obj[key];
+          delete record[key];
         }
       } else if (value instanceof Date) {
         continue;
       } else if (typeof value === 'object' && value !== null) {
-        obj[key] = transformBigIntToString(value);
+        record[key] = transformBigIntToString(value);
       }
     }
   }

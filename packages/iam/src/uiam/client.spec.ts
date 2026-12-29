@@ -1,4 +1,4 @@
-import http from 'node:http';
+import nodeHttp, { type IncomingHttpHeaders, type IncomingMessage, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
 import { afterAll, beforeAll, describe, expect, expectTypeOf, it } from 'vitest';
@@ -45,12 +45,12 @@ const LOGIN_WIRE = {
 };
 
 describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ camelCase）', () => {
-  let srv: http.Server;
+  let srv: Server;
   let url: string;
   const hits: { method: string; path: string; auth?: string; tenantHeader?: string; body: Record<string, unknown> | URLSearchParams | null }[] = [];
 
   beforeAll(async () => {
-    srv = http.createServer((req, res) => {
+    srv = nodeHttp.createServer((req, res) => {
       const chunks: Buffer[] = [];
       req.on('data', (c: Buffer) => chunks.push(c));
       req.on('end', () => {
