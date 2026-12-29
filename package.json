@@ -2,7 +2,7 @@
   "name": "unilibs-ts",
   "version": "0.0.0",
   "private": true,
-  "description": "unilibs TS monorepo (pnpm workspace): @zhenbei/unilibs-base shared primitives / @zhenbei/unilibs-rest REST standard carrier / @zhenbei/unilibs-testing contract assertions / @zhenbei/unilibs-iam authentication domain (Local IAM kernel)",
+  "description": "Shared TypeScript utilities and Node.js service libraries for the Unilibs family",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -14,7 +14,7 @@
   "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
   "type": "module",
   "scripts": {
-    "build": "pnpm -r build",
+    "build": "pnpm -r build && node scripts/check-shared.mjs",
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "lint": "oxlint packages/*/src --quiet && node scripts/check-single-export.mjs",
@@ -28,7 +28,8 @@
     "oxfmt": "^0.70.0",
     "oxlint": "^1.86.0",
     "typescript": "^6.0.3",
-    "vitest": "^5.0.2"
+    "vitest": "^5.0.2",
+    "jsdom": "30.0.1"
   },
   "engines": {
     "node": ">=22"

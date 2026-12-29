@@ -1,0 +1,29 @@
+/* L0 设计令牌 · CSS 变量产物（DOM 系 kit / Tailwind 主题可引用；Taro/RN 用 TS 值） */
+:root {
+  --uni-brand: #5a78f0;
+  --uni-brand-weak: #f5f7ff;
+  --uni-success: #52c41a;
+  --uni-warning: #faad14;
+  --uni-error: #c0483d;
+  --uni-info: #1677ff;
+  --uni-purple: #7c5cd6;
+  --uni-neutral: #8c8c8c;
+  --uni-text-primary: rgba(0, 0, 0, 0.88);
+  --uni-text-secondary: rgba(0, 0, 0, 0.65);
+  --uni-text-tertiary: rgba(0, 0, 0, 0.45);
+  --uni-border: #e5e7eb;
+  --uni-surface: #ffffff;
+  --uni-surface-muted: #f7f8fa;
+  --uni-space-xs: 4px;
+  --uni-space-sm: 8px;
+  --uni-space-md: 12px;
+  --uni-space-lg: 16px;
+  --uni-space-xl: 24px;
+  --uni-radius-sm: 6px;
+  --uni-radius-md: 8px;
+  --uni-radius-lg: 12px;
+  --uni-font-xs: 11px;
+  --uni-font-sm: 12px;
+  --uni-font-md: 13px;
+  --uni-font-lg: 14px;
+}

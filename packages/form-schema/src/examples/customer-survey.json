@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0",
+  "form": {
+    "id": "csat-2026",
+    "formKey": "csat-2026",
+    "name": "客户满意度问卷",
+    "description": "约 1 分钟完成",
+    "submitText": "提交问卷",
+    "successText": "感谢您的反馈"
+  },
+  "pages": [
+    {
+      "id": "page-basic",
+      "title": "基本信息",
+      "elements": [
+        { "id": "name", "type": "input", "label": "您的称呼", "required": true, "placeholder": "怎么称呼您", "maxLength": 20 },
+        { "id": "visit-date", "type": "date", "label": "到店日期" },
+        { "id": "spend", "type": "number", "label": "本次消费金额", "minimum": 0, "maximum": 100000 }
+      ]
+    },
+    {
+      "id": "page-feedback",
+      "title": "满意度反馈",
+      "elements": [
+        { "id": "score", "type": "rating", "label": "总体满意度", "required": true, "maximum": 5 },
+        { "id": "channel", "type": "single-choice", "label": "您从哪里了解到我们", "required": true,
+          "options": [
+            { "value": "app", "label": "App" },
+            { "value": "friend", "label": "朋友推荐" },
+            { "value": "other", "label": "其他" }
+          ] },
+        { "id": "features", "type": "multi-choice", "label": "您看重的方面",
+          "options": [
+            { "value": "price", "label": "价格" },
+            { "value": "quality", "label": "品质" },
+            { "value": "service", "label": "服务" }
+          ] },
+        { "id": "source-detail", "type": "dropdown", "label": "具体渠道",
+          "options": [
+            { "value": "store", "label": "门店" },
+            { "value": "wecom", "label": "企业微信" },
+            { "value": "ads", "label": "广告" }
+          ] },
+        { "id": "detail", "type": "textarea", "label": "具体说明", "required": true, "placeholder": "选择「其他」时请描述", "maxLength": 200 }
+      ]
+    }
+  ],
+  "logic": [
+    { "target": "detail", "visibleWhen": { "elementId": "channel", "op": "eq", "value": "other" } }
+  ]
+}

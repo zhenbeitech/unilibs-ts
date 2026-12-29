@@ -7,7 +7,7 @@
  *   - @zhenbei/unilibs-iam    "./nest"      —— optional peer 隔离（@nestjs/common 为
  *     optional peer，桶式再导出会炸纯 DI 消费方的根入口）
  *   - @zhenbei/unilibs-testing "./fixtures/*" —— 跨语言 golden 契约数据口（非代码）
- * 家族单一版本：4 包必须同版步进（runtime-kit 漏步进的教训前置到本仓）。
+ * 家族单一版本：所有公开包同版步进，包含跨仓共享的 utils。
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

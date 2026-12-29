@@ -1,15 +1,26 @@
 # unilibs-ts
 
-Server-side TypeScript foundation for NestJS services — technical infrastructure
-only, business-agnostic. Every package in this repo is a building block for
-service backends: wire protocols, serialization discipline, authentication
-primitives, and contract tests. No business-domain code ships here.
+TypeScript utilities for browsers, Node.js, CLIs and SDKs, plus server-side building
+blocks for NestJS services. The 12 packages share a version with unilibs-web.
 
 Part of the [unilibs](https://github.com/zhenbeitech) family: shared
 infrastructure libraries with the same discipline across languages
 (see also `unilibs-go`, `unilibs-kotlin`).
 
-## Packages
+## Shared packages
+
+| Package | Description |
+|---|---|
+| [`@zhenbei/unilibs-utils`](packages/utils/) | Framework-independent HTTP contracts, RSQL, transformations, logging and in-memory plugins. Zero runtime dependencies. |
+| [`@zhenbei/unilibs-design-tokens`](packages/design-tokens/) | Semantic colors, scales and brand palette composition. |
+| [`@zhenbei/unilibs-http`](packages/http/) | Fetch transport, token refresh hooks and SSE. Inject storage outside a browser. |
+| [`@zhenbei/unilibs-http-ky`](packages/http-ky/) | HTTP transport adapter for ky v2. |
+| [`@zhenbei/unilibs-rest-client`](packages/rest-client/) | List queries, pagination, cursors and problem details. |
+| [`@zhenbei/unilibs-dvml-schema`](packages/dvml-schema/) | DVML schemas, built-in material definitions and validation. |
+| [`@zhenbei/unilibs-dvml-core`](packages/dvml-core/) | DVML document normalization, patching and editor operations. |
+| [`@zhenbei/unilibs-form-schema`](packages/form-schema/) | FSML documents, field definitions and submission validation. |
+
+## Node.js packages
 
 | Package | Description |
 |---|---|
@@ -21,17 +32,27 @@ infrastructure libraries with the same discipline across languages
 All packages share a single version and step together (enforced by
 `scripts/check-single-export.mjs`).
 
+## Migration to 0.9
+
+The eight shared packages above moved from unilibs-web with their npm names
+unchanged. All ship compiled ESM and TypeScript declarations. Import the
+package root. The Taro adapter, UI kits and renderers remain in unilibs-web. Read the
+[entry point changes](packages/utils/README.md) before updating imports.
+The web workspace installs matching versions from npm. To test unpublished
+changes, run `pnpm build` and `pnpm pack:local` here and use temporary
+`file:` overrides in the web workspace.
+
 ## Distribution
 
 Install the packages you need from the public npm registry. For example,
 a NestJS service can install the REST helpers with `pnpm add @zhenbei/unilibs-rest`.
-For a frontend REST client, see [@zhenbei/unilibs-rest-client](https://github.com/zhenbeitech/unilibs-web/tree/main/packages/rest-client).
+For a browser or service REST client, see [@zhenbei/unilibs-rest-client](packages/rest-client/).
 
 When migrating from the earlier workspace names, replace `@zhenbei/unilibs-ts-<name>`
 with `@zhenbei/unilibs-<name>` in dependencies and imports. The `/nest` and
 `/fixtures/*` subpaths are unchanged.
 
-Maintainers can publish the four packages with `pnpm publish:npm`.
+Maintainers can publish the 12 packages with `pnpm publish:npm`.
 For Git-based distribution, `node scripts/publish-dist.mjs` prepares
 `dist/<pkg>` branches and `<pkg>-v<version>` tags with sibling dependencies
 pinned to their matching tags.
@@ -58,6 +79,8 @@ pnpm typecheck  # tsc --noEmit for all packages
 pnpm lint       # oxlint + single-export guard
 pnpm format     # oxfmt
 ```
+
+Set `FSML_JVM_ROOT` to the unilibs-dsl-kotlin checkout to include the three optional cross-language parity tests.
 
 ## License
 

@@ -1,0 +1,72 @@
+{
+  "contract": "test-code@1",
+  "form": {
+    "schemaVersion": "1.0",
+    "form": {
+      "id": "f",
+      "formKey": "form",
+      "name": "表单"
+    },
+    "pages": [
+      {
+        "id": "p",
+        "elements": [
+          {
+            "id": "code",
+            "type": "test-code",
+            "fieldVersion": 1,
+            "label": "代码",
+            "required": true,
+            "config": {
+              "prefix": "X"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "answerSchema": {
+    "type": "object",
+    "properties": {
+      "code": {
+        "type": "string",
+        "pattern": "^X"
+      }
+    },
+    "required": [
+      "code"
+    ],
+    "additionalProperties": false
+  },
+  "cases": [
+    {
+      "answers": {
+        "code": "X12"
+      },
+      "valid": true
+    },
+    {
+      "answers": {
+        "code": "Y12"
+      },
+      "valid": false
+    },
+    {
+      "answers": {
+        "code": 12
+      },
+      "valid": false
+    },
+    {
+      "answers": {},
+      "valid": false
+    },
+    {
+      "answers": {
+        "code": "X12",
+        "extra": 1
+      },
+      "valid": false
+    }
+  ]
+}

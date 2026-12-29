@@ -1,0 +1,342 @@
+[
+  {
+    "name": "input text",
+    "element": {
+      "id": "answer",
+      "type": "input",
+      "label": "Answer",
+      "maxLength": 3
+    },
+    "answer": "abc",
+    "valid": true
+  },
+  {
+    "name": "input length",
+    "element": {
+      "id": "answer",
+      "type": "input",
+      "label": "Answer",
+      "maxLength": 3
+    },
+    "answer": "abcd",
+    "valid": false
+  },
+  {
+    "name": "input wrong type",
+    "element": {
+      "id": "answer",
+      "type": "input",
+      "label": "Answer"
+    },
+    "answer": 42,
+    "valid": false
+  },
+  {
+    "name": "textarea length",
+    "element": {
+      "id": "answer",
+      "type": "textarea",
+      "label": "Answer",
+      "maxLength": 4
+    },
+    "answer": "abcde",
+    "valid": false
+  },
+  {
+    "name": "decimal number",
+    "element": {
+      "id": "answer",
+      "type": "number",
+      "label": "Answer",
+      "minimum": 1,
+      "maximum": 2
+    },
+    "answer": 1.5,
+    "valid": true
+  },
+  {
+    "name": "number bounds",
+    "element": {
+      "id": "answer",
+      "type": "number",
+      "label": "Answer",
+      "minimum": 1
+    },
+    "answer": 0,
+    "valid": false
+  },
+  {
+    "name": "number coercion",
+    "element": {
+      "id": "answer",
+      "type": "number",
+      "label": "Answer"
+    },
+    "answer": "1",
+    "valid": false
+  },
+  {
+    "name": "rating integer",
+    "element": {
+      "id": "answer",
+      "type": "rating",
+      "label": "Answer",
+      "maximum": 5
+    },
+    "answer": 3,
+    "valid": true
+  },
+  {
+    "name": "rating fraction",
+    "element": {
+      "id": "answer",
+      "type": "rating",
+      "label": "Answer",
+      "maximum": 5
+    },
+    "answer": 2.5,
+    "valid": false
+  },
+  {
+    "name": "single-choice option",
+    "element": {
+      "id": "answer",
+      "type": "single-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "stable",
+    "valid": true
+  },
+  {
+    "name": "single-choice unknown",
+    "element": {
+      "id": "answer",
+      "type": "single-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "Label",
+    "valid": false
+  },
+  {
+    "name": "dropdown option",
+    "element": {
+      "id": "answer",
+      "type": "dropdown",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "stable",
+    "valid": true
+  },
+  {
+    "name": "dropdown unknown",
+    "element": {
+      "id": "answer",
+      "type": "dropdown",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "Label",
+    "valid": false
+  },
+  {
+    "name": "image-choice option",
+    "element": {
+      "id": "answer",
+      "type": "image-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "stable",
+    "valid": true
+  },
+  {
+    "name": "image-choice unknown",
+    "element": {
+      "id": "answer",
+      "type": "image-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "stable",
+          "label": "Label"
+        }
+      ]
+    },
+    "answer": "Label",
+    "valid": false
+  },
+  {
+    "name": "multiple options",
+    "element": {
+      "id": "answer",
+      "type": "multi-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "a",
+          "label": "A"
+        },
+        {
+          "value": "b",
+          "label": "B"
+        }
+      ]
+    },
+    "answer": [
+      "a",
+      "b"
+    ],
+    "valid": true
+  },
+  {
+    "name": "duplicate options",
+    "element": {
+      "id": "answer",
+      "type": "multi-choice",
+      "label": "Answer",
+      "options": [
+        {
+          "value": "a",
+          "label": "A"
+        },
+        {
+          "value": "b",
+          "label": "B"
+        }
+      ]
+    },
+    "answer": [
+      "a",
+      "a"
+    ],
+    "valid": false
+  },
+  {
+    "name": "real date",
+    "element": {
+      "id": "answer",
+      "type": "date",
+      "label": "Answer"
+    },
+    "answer": "2024-02-29",
+    "valid": true
+  },
+  {
+    "name": "impossible date",
+    "element": {
+      "id": "answer",
+      "type": "date",
+      "label": "Answer"
+    },
+    "answer": "2025-02-29",
+    "valid": false
+  },
+  {
+    "name": "matrix row",
+    "element": {
+      "id": "answer",
+      "type": "matrix",
+      "label": "Answer",
+      "rows": [
+        "r"
+      ],
+      "columns": [
+        "c"
+      ]
+    },
+    "answer": {
+      "r": "c"
+    },
+    "valid": true
+  },
+  {
+    "name": "matrix unknown row",
+    "element": {
+      "id": "answer",
+      "type": "matrix",
+      "label": "Answer",
+      "rows": [
+        "r"
+      ],
+      "columns": [
+        "c"
+      ]
+    },
+    "answer": {
+      "bad": "c"
+    },
+    "valid": false
+  },
+  {
+    "name": "file reference",
+    "element": {
+      "id": "answer",
+      "type": "file-upload",
+      "label": "Answer",
+      "maxCount": 1
+    },
+    "answer": [
+      {
+        "name": "a.pdf",
+        "url": "https://example.com/a.pdf"
+      }
+    ],
+    "valid": true
+  },
+  {
+    "name": "file unknown property",
+    "element": {
+      "id": "answer",
+      "type": "file-upload",
+      "label": "Answer",
+      "maxCount": 1
+    },
+    "answer": [
+      {
+        "name": "a.pdf",
+        "url": "https://example.com/a.pdf",
+        "bad": true
+      }
+    ],
+    "valid": false
+  },
+  {
+    "name": "rating integral JSON decimal",
+    "element": {
+      "id": "answer",
+      "type": "rating",
+      "label": "Answer",
+      "maximum": 5
+    },
+    "answer": 2.0,
+    "valid": true
+  }
+]

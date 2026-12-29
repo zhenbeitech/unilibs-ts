@@ -1,0 +1,667 @@
+[
+  {
+    "type": "input",
+    "version": 1,
+    "label": "单行文本",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "placeholder": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "inputKind": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z][a-z0-9._-]{0,63}$"
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {},
+    "designerProperties": [
+      {
+        "name": "placeholder",
+        "label": "占位提示",
+        "type": "string",
+        "maxLength": 50
+      },
+      {
+        "name": "maxLength",
+        "label": "最大长度",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 100
+      },
+      {
+        "name": "inputKind",
+        "label": "语义标记（宿主定义）",
+        "type": "string"
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "textarea",
+    "version": 1,
+    "label": "多行文本",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "placeholder": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "maxLength": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {},
+    "designerProperties": [
+      {
+        "name": "placeholder",
+        "label": "占位提示",
+        "type": "string",
+        "maxLength": 50
+      },
+      {
+        "name": "maxLength",
+        "label": "最大长度",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 1000
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "number",
+    "version": 1,
+    "label": "数字",
+    "answerType": "number",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "placeholder": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "minimum": {
+          "type": "number"
+        },
+        "maximum": {
+          "type": "number"
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {},
+    "designerProperties": [
+      {
+        "name": "placeholder",
+        "label": "占位提示",
+        "type": "string",
+        "maxLength": 50
+      },
+      {
+        "name": "minimum",
+        "label": "最小值",
+        "type": "number"
+      },
+      {
+        "name": "maximum",
+        "label": "最大值",
+        "type": "number"
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "single-choice",
+    "version": 1,
+    "label": "单选",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "imageUrl": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "^https?://"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "options"
+      ]
+    },
+    "scaffold": {
+      "options": [
+        {
+          "value": "选项一",
+          "label": "选项一"
+        },
+        {
+          "value": "选项二",
+          "label": "选项二"
+        }
+      ]
+    },
+    "designerProperties": [
+      {
+        "name": "options",
+        "label": "选项",
+        "type": "string",
+        "editor": "options",
+        "images": false
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "multi-choice",
+    "version": 1,
+    "label": "多选",
+    "answerType": "array",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "imageUrl": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "^https?://"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "options"
+      ]
+    },
+    "scaffold": {
+      "options": [
+        {
+          "value": "选项一",
+          "label": "选项一"
+        },
+        {
+          "value": "选项二",
+          "label": "选项二"
+        }
+      ]
+    },
+    "designerProperties": [
+      {
+        "name": "options",
+        "label": "选项",
+        "type": "string",
+        "editor": "options",
+        "images": false
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "dropdown",
+    "version": 1,
+    "label": "下拉选择",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "imageUrl": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "^https?://"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "options"
+      ]
+    },
+    "scaffold": {
+      "options": [
+        {
+          "value": "选项一",
+          "label": "选项一"
+        },
+        {
+          "value": "选项二",
+          "label": "选项二"
+        }
+      ]
+    },
+    "designerProperties": [
+      {
+        "name": "options",
+        "label": "选项",
+        "type": "string",
+        "editor": "options",
+        "images": false
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "date",
+    "version": 1,
+    "label": "日期",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "placeholder": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {},
+    "designerProperties": [
+      {
+        "name": "placeholder",
+        "label": "占位提示",
+        "type": "string",
+        "maxLength": 50
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "rating",
+    "version": 1,
+    "label": "评分",
+    "answerType": "integer",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "maximum": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {
+      "maximum": 5
+    },
+    "designerProperties": [
+      {
+        "name": "maximum",
+        "label": "满分",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 10
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "file-upload",
+    "version": 1,
+    "label": "文件上传",
+    "answerType": "array",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "accept": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "maxSizeMb": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "maxCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true
+    },
+    "scaffold": {
+      "accept": [
+        "image/*",
+        "application/pdf"
+      ],
+      "maxSizeMb": 10,
+      "maxCount": 1
+    },
+    "designerProperties": [
+      {
+        "name": "accept",
+        "label": "文件类型白名单",
+        "type": "string",
+        "editor": "string-list"
+      },
+      {
+        "name": "maxSizeMb",
+        "label": "单文件上限（MB）",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 50
+      },
+      {
+        "name": "maxCount",
+        "label": "文件数上限",
+        "type": "number",
+        "minimum": 1,
+        "maximum": 5
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "matrix",
+    "version": 1,
+    "label": "矩阵",
+    "answerType": "object",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 32
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "rows",
+        "columns"
+      ]
+    },
+    "scaffold": {
+      "rows": [
+        "行一",
+        "行二"
+      ],
+      "columns": [
+        "列一",
+        "列二",
+        "列三"
+      ]
+    },
+    "designerProperties": [
+      {
+        "name": "rows",
+        "label": "行（每行一条）",
+        "type": "string",
+        "editor": "string-list"
+      },
+      {
+        "name": "columns",
+        "label": "列（每行一条）",
+        "type": "string",
+        "editor": "string-list"
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  },
+  {
+    "type": "image-choice",
+    "version": 1,
+    "label": "图选",
+    "answerType": "string",
+    "configLocation": "element",
+    "configSchema": {
+      "type": "object",
+      "properties": {
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 32
+              },
+              "imageUrl": {
+                "type": "string",
+                "maxLength": 256,
+                "pattern": "^https?://"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "config": {
+          "type": "object",
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": true,
+      "required": [
+        "options"
+      ]
+    },
+    "scaffold": {
+      "options": [
+        {
+          "value": "选项一",
+          "label": "选项一"
+        },
+        {
+          "value": "选项二",
+          "label": "选项二"
+        }
+      ]
+    },
+    "designerProperties": [
+      {
+        "name": "options",
+        "label": "选项",
+        "type": "string",
+        "editor": "options",
+        "images": true
+      }
+    ],
+    "targets": [
+      "dom",
+      "taro"
+    ]
+  }
+]

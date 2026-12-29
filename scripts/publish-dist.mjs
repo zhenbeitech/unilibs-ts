@@ -19,6 +19,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { packages } from './workspace-packages.mjs';
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
@@ -51,11 +52,6 @@ function remoteForDist() {
   if (r.startsWith('https://')) return r.replace(/^https:/, 'git+ssh:'); // 分发走 ssh（同 unilibs-go 机器准备的 insteadOf 惯例）
   return r;
 }
-
-const packages = ['base', 'rest', 'testing', 'iam'].map((short) => {
-  const manifest = JSON.parse(readFileSync(join(repoRoot, 'packages', short, 'package.json'), 'utf-8'));
-  return { short, name: manifest.name, version: manifest.version };
-});
 
 console.log(`▸ 构建 ${packages.length} 个包 …`);
 run('pnpm', ['--recursive', 'run', 'build']);

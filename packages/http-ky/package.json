@@ -1,0 +1,44 @@
+{
+  "name": "@zhenbei/unilibs-http-ky",
+  "version": "0.9.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint src/ --quiet"
+  },
+  "dependencies": {
+    "@zhenbei/unilibs-utils": "workspace:*",
+    "ky": "^2.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^6.0.3"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "description": "ky v2 transport for HttpAdapter (KyHttpAdapter: automatic 5xx retry, hooks mapping, single-flight 401 refresh). Thin transport package — the @zhenbei/unilibs-http core has zero third-party transport dependencies",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zhenbeitech/unilibs-ts.git",
+    "directory": "packages/http-ky"
+  },
+  "bugs": {
+    "url": "https://github.com/zhenbeitech/unilibs-ts/issues"
+  },
+  "homepage": "https://github.com/zhenbeitech/unilibs-ts#readme",
+  "types": "./dist/index.d.ts",
+  "engines": {
+    "node": ">=22"
+  }
+}
