@@ -46,7 +46,7 @@ jobs:
       - run: pnpm test
       - name: Check the release archives
         run: |
-          pnpm -r pack --pack-destination "$RUNNER_TEMP/packages"
+          pnpm -r --filter '@zhenbei/unilibs-*' pack --pack-destination "$RUNNER_TEMP/packages"
           cd "$RUNNER_TEMP/packages"
           for file in *.tgz; do
             tar -xOzf "$file" package/package.json | jq -e '
