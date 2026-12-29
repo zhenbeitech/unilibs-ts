@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 // query 域自 rest 根入口取得（0.3.0 单一导出）
-import { parseRsql, type RsqlNode, type RsqlOperator, type RsqlWhitelist } from '@unilibs/rest';
+import { parseRsql, type RsqlNode, type RsqlOperator, type RsqlWhitelist } from '@zhenbei/unilibs-ts-rest';
 
 const fixturesDir = fileURLToPath(new URL('../fixtures', import.meta.url));
 

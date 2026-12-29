@@ -1,4 +1,4 @@
-# @unilibs/base
+# @zhenbei/unilibs-ts-base
 
 unilibs TS 通用基座：零依赖的基础原语，任何层可安全依赖。
 
@@ -17,7 +17,7 @@ unilibs TS 通用基座：零依赖的基础原语，任何层可安全依赖。
 ## 用法示例
 
 ```ts
-import { parseFlexTime, SnowflakeIdGenerator, transformBigIntToString } from '@unilibs/base';
+import { parseFlexTime, SnowflakeIdGenerator, transformBigIntToString } from '@zhenbei/unilibs-ts-base';
 
 const at = parseFlexTime('2026-10-12 08:00:00'); // 宽松解析 → Date | null
 

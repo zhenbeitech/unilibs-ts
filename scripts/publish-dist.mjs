@@ -4,7 +4,7 @@
  *
  * 产出形态（对齐 unilibs-go「一仓多 module、按 module 打 tag」，npm 侧等价实现）：
  *   - 每包 build → `pnpm pack`（自动把 workspace:* 改写为真实版本号）
- *   - 跨包依赖（@unilibs/*）在分发物里改写为兄弟包 git tag 引用
+ *   - 跨包依赖（@zhenbei/unilibs-ts-*）在分发物里改写为兄弟包 git tag 引用
  *   - tarball 内容（strip package/）以 git plumbing（临时 index + commit-tree）提交到
  *     dist/<short> 分支并打 <short>-v<version> tag——全程不切分支、不动开发工作树
  *
@@ -24,7 +24,6 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const dryRun = argv.includes('--dry-run');
 const remoteArg = argv.find((a) => a.startsWith('--remote='));
-const SCOPE = '@unilibs';
 
 function run(cmd, args, cwd = repoRoot, env = {}) {
   return execFileSync(cmd, args, {
@@ -68,7 +67,7 @@ const results = [];
 try {
   for (const pkg of packages) {
     run('pnpm', ['--filter', pkg.name, 'pack', '--pack-destination', staging]);
-    const tgz = join(staging, `unilibs-${pkg.short}-${pkg.version}.tgz`);
+    const tgz = join(staging, `zhenbei-unilibs-ts-${pkg.short}-${pkg.version}.tgz`);
     if (!existsSync(tgz)) throw new Error(`pack 产物缺失：${tgz}（staging=${staging}）`);
     const extractDir = join(staging, `${pkg.short}-extract`);
     run('mkdir', ['-p', extractDir]);

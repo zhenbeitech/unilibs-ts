@@ -9,7 +9,7 @@
 
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
-import { newUuid } from '@unilibs/base';
+import { newUuid } from '@zhenbei/unilibs-ts-base';
 
 import { ERR_NOT_FOUND, ERR_UNAUTHORIZED, newIamError } from '../api/errors.ts';
 import type { Principal } from '../api/types.ts';

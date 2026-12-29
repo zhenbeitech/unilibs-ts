@@ -35,7 +35,7 @@ importers:
 
   packages/iam:
     dependencies:
-      '@unilibs/base':
+      '@zhenbei/unilibs-ts-base':
         specifier: workspace:*
         version: link:../base
       bcryptjs:
@@ -63,7 +63,7 @@ importers:
 
   packages/rest:
     dependencies:
-      '@unilibs/base':
+      '@zhenbei/unilibs-ts-base':
         specifier: workspace:*
         version: link:../base
       camelcase-keys:
@@ -106,10 +106,10 @@ importers:
 
   packages/testing:
     dependencies:
-      '@unilibs/base':
+      '@zhenbei/unilibs-ts-base':
         specifier: workspace:*
         version: link:../base
-      '@unilibs/rest':
+      '@zhenbei/unilibs-ts-rest':
         specifier: workspace:*
         version: link:../rest
     devDependencies:

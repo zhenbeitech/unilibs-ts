@@ -1,7 +1,7 @@
 /**
  * IAM 通用类型（对位 unilibs-go/iam/api/types.go）。
  *
- * TS 侧属性用 camelCase（宿主经 @unilibs/rest 蛇形序列化管道出网）；
+ * TS 侧属性用 camelCase（宿主经 @zhenbei/unilibs-ts-rest 蛇形序列化管道出网）；
  * 例外是 JWT claims——令牌是跨实现互操作载体，claim 键锁定 snake_case
  * （tenant_code/data_scope/ptype），与 Go 侧逐字节一致。
  */

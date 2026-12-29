@@ -29,7 +29,7 @@ for (const short of packages) {
   const pkgDir = join(repoRoot, 'packages', short);
   const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf-8'));
   run('pnpm', ['--filter', manifest.name, 'pack', '--pack-destination', outDir]);
-  const produced = readdirSync(outDir).find((f) => f.startsWith(`unilibs-${short}-`) && f.endsWith('.tgz'));
+  const produced = readdirSync(outDir).find((f) => f.startsWith(`zhenbei-unilibs-ts-${short}-`) && f.endsWith('.tgz'));
   cpSync(join(outDir, produced), join(outDir, `${short}.tgz`));
   rmSync(join(outDir, produced));
   console.log(`✓ dist-local/${short}.tgz（${manifest.name}@${manifest.version}）`);

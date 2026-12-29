@@ -1,4 +1,4 @@
-# @unilibs/iam
+# @zhenbei/unilibs-ts-iam
 
 unilibs IAM 认证域 kit 的 TS 实现——**契约 + local/uiam 双实现**，对位
 `unilibs-go/iam` 的 `api`（冻结契约）+ `local`（本地引擎）+ `uiam`（外部
@@ -15,7 +15,7 @@ unilibs IAM 认证域 kit 的 TS 实现——**契约 + local/uiam 双实现**�
 ## 快速上手（Local IAM）
 
 ```ts
-import { PermissionRegistry, createIam } from '@unilibs/iam';
+import { PermissionRegistry, createIam } from '@zhenbei/unilibs-ts-iam';
 
 const registry = new PermissionRegistry();
 registry.registerRole('ops', ['ticket:read', 'ticket:write']);
@@ -87,7 +87,7 @@ uiam 模式（登录/pending 门/JWKS 验签/S2S 建号改密/refresh）。
 
 ## 依赖
 
-- `@unilibs/base`（uuid）
+- `@zhenbei/unilibs-ts-base`（uuid）
 - `bcryptjs`（纯 JS bcrypt；cost 默认 10，纯 JS 实现下重负载慎调高）
 - `jose`（uiam 模式 JWKS RS256 验签；local RS256 执行令牌签发（0.7.0））
 - peer（optional，仅 `/nest` 子路径）：`@nestjs/common >=9 <13`、`reflect-metadata`
