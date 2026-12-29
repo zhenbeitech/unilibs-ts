@@ -7,6 +7,10 @@ import descriptors from "./builtin-fields.json";
 import { formDslSchemaJson } from "./schemas.js";
 import { validateFormDsl, validateSubmission } from "./validator.js";
 
+it("uses the public FSML schema identifier", () => {
+  expect(formDslSchemaJson.$id).toBe("https://zhenbei.tech/schemas/fsml/form-dsl/1.0");
+});
+
 for (const sample of corpus) {
   it(`shared contract: ${sample.name}`, () => {
     const form = {

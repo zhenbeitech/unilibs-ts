@@ -87,9 +87,9 @@ describe("field registry", () => {
 
 it("matches the JVM conformance corpus and exported answer schema", () => {
   const registry = createFormFieldRegistry([codeField]);
-  const form = conformance.form as FormDsl;
-  expect(validateFormDsl(form, registry).ok).toBe(true);
-  expect(compileAnswerSchema(form, registry)).toEqual(conformance.answerSchema);
+  const dsl = conformance.form as FormDsl;
+  expect(validateFormDsl(dsl, registry).ok).toBe(true);
+  expect(compileAnswerSchema(dsl, registry)).toEqual(conformance.answerSchema);
   for (const sample of conformance.cases)
-    expect(validateSubmission(form, sample.answers, registry).ok).toBe(sample.valid);
+    expect(validateSubmission(dsl, sample.answers, registry).ok).toBe(sample.valid);
 });

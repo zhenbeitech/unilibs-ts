@@ -1,5 +1,5 @@
 /** FSML v1.0 协议 JSON Schema（Draft 2020-12，Layer1 协议骨架；与页面引擎同哲学） */
-export const FORM_DSL_BASE = "https://uniscrm.dev/schemas/fsml";
+export const FORM_DSL_BASE = "https://zhenbei.tech/schemas/fsml";
 export const FORM_SCHEMA_VERSION = "1.0";
 
 const elementBase = {
