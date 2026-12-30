@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-rest-nest",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "NestJS REST integration, validation, Prisma helpers and outbound client",
   "license": "Apache-2.0",
   "repository": {
