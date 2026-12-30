@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-testing",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "REST contract assertions and golden fixtures",
   "license": "Apache-2.0",
   "repository": {

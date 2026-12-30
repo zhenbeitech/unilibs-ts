@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-base",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Portable primitives, transformations, logging and plugin contracts",
   "license": "Apache-2.0",
   "repository": {

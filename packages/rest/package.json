@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-rest",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "REST envelopes, Problem types and RSQL parsing for all TypeScript runtimes",
   "license": "Apache-2.0",
   "repository": {
