@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BadRequestException } from '@nestjs/common';
+import { RestInputError } from '../input-error.ts';
 import { parseRsql } from './rsql-parser.ts';
 import type { RsqlComparison, RsqlGroup, RsqlNode, RsqlWhitelist } from './rsql-types.ts';
 
@@ -18,15 +18,15 @@ const FULL_WHITELIST: RsqlWhitelist = {
   },
 };
 
-function expectBadRequest(fn: () => unknown, msg?: string): BadRequestException {
+function expectBadRequest(fn: () => unknown, msg?: string): RestInputError {
   let caught: unknown;
   try {
     fn();
   } catch (error) {
     caught = error;
   }
-  expect(caught).toBeInstanceOf(BadRequestException);
-  const bad = caught as BadRequestException;
+  expect(caught).toBeInstanceOf(RestInputError);
+  const bad = caught as RestInputError;
   if (msg !== undefined) {
     expect(bad.message).toBe(msg);
   }

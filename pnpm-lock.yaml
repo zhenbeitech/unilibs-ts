@@ -85,10 +85,6 @@ importers:
         version: 6.0.3
 
   packages/http:
-    dependencies:
-      '@zhenbei/unilibs-utils':
-        specifier: workspace:*
-        version: link:../utils
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -99,9 +95,9 @@ importers:
 
   packages/http-ky:
     dependencies:
-      '@zhenbei/unilibs-utils':
+      '@zhenbei/unilibs-http':
         specifier: workspace:*
-        version: link:../utils
+        version: link:../http
       ky:
         specifier: ^2.1.0
         version: 2.1.0
@@ -134,6 +130,9 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.1
+      '@uiam/uiam-sdk-js':
+        specifier: 0.3.0
+        version: 0.3.0
       rxjs:
         specifier: ^7.8.2
         version: 7.8.2
@@ -142,10 +141,35 @@ importers:
         version: 6.0.3
 
   packages/rest:
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.1
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
+  packages/rest-client:
+    dependencies:
+      '@zhenbei/unilibs-rest':
+        specifier: workspace:*
+        version: link:../rest
+    devDependencies:
+      '@types/node':
+        specifier: ^24.0.0
+        version: 24.19.1
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+
+  packages/rest-nest:
     dependencies:
       '@zhenbei/unilibs-base':
         specifier: workspace:*
         version: link:../base
+      '@zhenbei/unilibs-rest':
+        specifier: workspace:*
+        version: link:../rest
       camelcase-keys:
         specifier: ^10.0.3
         version: 10.0.3
@@ -184,19 +208,6 @@ importers:
         specifier: ^6.0.3
         version: 6.0.3
 
-  packages/rest-client:
-    dependencies:
-      '@zhenbei/unilibs-utils':
-        specifier: workspace:*
-        version: link:../utils
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.19.1
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
   packages/testing:
     dependencies:
       '@zhenbei/unilibs-base':
@@ -205,15 +216,6 @@ importers:
       '@zhenbei/unilibs-rest':
         specifier: workspace:*
         version: link:../rest
-    devDependencies:
-      '@types/node':
-        specifier: ^24.0.0
-        version: 24.19.1
-      typescript:
-        specifier: ^6.0.3
-        version: 6.0.3
-
-  packages/utils:
     devDependencies:
       '@types/node':
         specifier: ^24.0.0
@@ -775,6 +777,10 @@ packages:
 
   '@types/validator@13.15.10':
     resolution: {integrity: sha512-T8L6i7wCuyoK8A/ZeLYt1+q0ty3Zb9+qbSSvrIVitzT3YjZqkTZ40IbRsPanlB4h1QB3JVL1SYCdR6ngtFYcuA==}
+
+  '@uiam/uiam-sdk-js@0.3.0':
+    resolution: {integrity: sha512-ovrPqJl3vhFxx6047EhbhxQ70wTruspbzVQhBEPToz7IeSn/iY4XkvTBW7ej6rQTuLNG2efTx+OA8MVugrfY2Q==}
+    engines: {node: '>=22'}
 
   '@vitest/mocker@5.0.3':
     resolution: {integrity: sha512-T8sWAIbkSyAjkwTcaEc3Iu0o9A27X1/kdXrizhZkGuSKScRQtRzclfAMpOTcGdXCsqxeWlpGy3XjqaW8CpLORg==}
@@ -1676,6 +1682,8 @@ snapshots:
       '@types/node': 24.19.1
 
   '@types/validator@13.15.10': {}
+
+  '@uiam/uiam-sdk-js@0.3.0': {}
 
   '@vitest/mocker@5.0.3(vite@8.3.2(@types/node@24.19.1))':
     dependencies:

@@ -402,14 +402,8 @@ function agentRecordOf(w: AgentWire | null | undefined): AgentRecord {
     effectiveMaxTokenTtlSeconds: w?.effective_max_token_ttl_seconds ?? null,
     effectiveBoundary: w?.effective_boundary ?? null,
     lastReviewedAt: w?.last_reviewed_at ?? null,
-    externalAgent:
-      w?.external_agent && (w.external_agent.system || w.external_agent.id)
-        ? { system: w.external_agent.system ?? '', id: w.external_agent.id ?? '' }
-        : null,
-    aic:
-      w?.aic && (w.aic.aic || w.aic.status)
-        ? { aic: w.aic.aic ?? '', status: w.aic.status ?? '' }
-        : null,
+    externalAgent: w?.external_agent && (w.external_agent.system || w.external_agent.id) ? { system: w.external_agent.system ?? '', id: w.external_agent.id ?? '' } : null,
+    aic: w?.aic && (w.aic.aic || w.aic.status) ? { aic: w.aic.aic ?? '', status: w.aic.status ?? '' } : null,
     template:
       w?.template && (w.template.uuid || w.template.code)
         ? {
@@ -423,28 +417,7 @@ function agentRecordOf(w: AgentWire | null | undefined): AgentRecord {
   };
 }
 
-interface LoginWire {
-  access_token?: string;
-  refresh_token?: string | null;
-  expires_in?: number;
-  user?: {
-    user_id?: string;
-    username?: string;
-    nickname?: string | null;
-    email?: string | null;
-    phone?: string | null;
-    avatar?: string | null;
-    tenant_code?: string | null;
-    space_id?: string | null;
-  } | null;
-  requires_tenant_selection?: boolean;
-  selection_token?: string | null;
-  available_tenants?: { id: string; code: string; name: string; logo?: string | null }[] | null;
-  requires_mfa?: boolean;
-  mfa_token?: string | null;
-  requires_space_selection?: boolean;
-  available_spaces?: { id: string; code: string; name: string; tenant_id: string }[] | null;
-}
+type LoginWire = import('@uiam/uiam-sdk-js/authentication').LoginResponse;
 
 function userInfoOf(u: LoginWire['user']): UserInfo {
   return {
@@ -497,62 +470,83 @@ export class UiamClient {
 
   /** 登录（租户上下文由 X-Tenant-Code 头承载，与各语言 SDK 口径一致）。 */
   async login(identifier: string, password: string): Promise<LoginResult> {
-    const wire = (await this.http.request('POST', '/v1/login', {
-      json: { identifier, password },
-    })) as LoginWire;
+    const wire = await this.http.call((client) => client.authentication.login({ identifier, password }));
     return loginResultOf(wire);
   }
 
   async verifyMfa(mfaToken: string, code: string): Promise<LoginResult> {
-    const wire = (await this.http.request('POST', '/v1/auth/mfa/verify', {
-      json: { mfa_token: mfaToken, code },
-    })) as LoginWire;
+    const wire = await this.http.call((client) => client.authentication.verifyMfa({ mfa_token: mfaToken, code }));
     return loginResultOf(wire);
   }
 
   async selectTenant(req: SelectTenantArgs): Promise<LoginResult> {
     // 空串键不上 wire（对位 Kotlin kit 同类实现的 null 分流：平台以
     // selectionToken != null 判定免密/重登路径，空串会把重登误路由到免密分支）。
-    const payload: Record<string, string> = { tenant_code: req.tenantCode };
-    if (req.identifier) payload.identifier = req.identifier;
-    if (req.password) payload.password = req.password;
-    if (req.spaceCode) payload.space_code = req.spaceCode;
-    if (req.selectionToken) payload.selection_token = req.selectionToken;
-    const wire = (await this.http.request('POST', '/v1/login/select-tenant', {
-      json: payload,
-    })) as LoginWire;
+    const wire = await this.http.call((client) =>
+      client.authentication.selectTenant({
+        tenant_code: req.tenantCode,
+        identifier: req.identifier || undefined,
+        password: req.password || undefined,
+        space_code: req.spaceCode || undefined,
+        selection_token: req.selectionToken || undefined,
+      }),
+    );
     return loginResultOf(wire);
   }
 
+  async refresh(token: string): Promise<{ accessToken: string; refreshToken?: string; expiresIn: number }> {
+    if (!this.http.norm.clientId || !this.http.norm.clientSecret) {
+      throw newIamError(501, 'uiam: 未配置 S2S 凭证（clientId/clientSecret），refresh 能力不可用');
+    }
+    const wire = await this.http.call((client) =>
+      client.authentication.oidc.token({
+        grant_type: 'refresh_token',
+        client_id: this.http.norm.clientId,
+        client_secret: this.http.norm.clientSecret,
+        client_auth_style: 'post',
+        refresh_token: token,
+      }),
+    );
+    if (!wire?.access_token) {
+      throw newIamError(502, 'uiam: refresh 响应缺少 access_token');
+    }
+    return { accessToken: wire.access_token, refreshToken: wire.refresh_token, expiresIn: wire.expires_in ?? 0 };
+  }
+
   async logout(bearer: string): Promise<void> {
-    await this.http.request('POST', '/v1/logout', { bearer });
+    await this.http.call((client) => client.authentication.logout(), bearer);
   }
 
   /** 当前登录用户扁平权限码列表（空码剔除）。 */
   async permissions(bearer: string): Promise<string[]> {
-    const wire = (await this.http.request('GET', '/v1/user/permissions', {
-      bearer,
-    })) as { code?: string }[];
-    return wire.filter((p) => p.code).map((p) => p.code!);
+    // The SDK overview expects a data envelope. Earlier services return the array directly.
+    const wire = await this.http.request('GET', '/v1/user/permissions', { bearer });
+    const rows = Array.isArray(wire) ? wire : (wire as { data?: unknown } | null)?.data;
+    if (!Array.isArray(rows)) throw newIamError(502, 'Invalid permissions response');
+    return rows.flatMap((row: unknown) => (row && typeof row === 'object' && 'code' in row && typeof row.code === 'string' && row.code ? [row.code] : []));
   }
 
   /** 建号推送（单条批导；远端按 external_id 幂等）。返回 membership uuid；逐条 FAILED → 409。 */
   async batchImportUser(u: ImportUser): Promise<string> {
     const machine = await this.s2s.token();
     // 展示性字段空值不上 wire（对位 Go kit 同类实现的 omitempty——服务端按缺省回退，而非存空串）。
-    const payload: Record<string, string> = {
-      username: u.username,
-      external_id: u.externalId,
-      member_type: 'EXTERNAL',
-    };
-    if (u.displayName) payload.display_name = u.displayName;
-    if (u.email) payload.email = u.email;
-    if (u.phone) payload.phone = u.phone;
-    if (u.password) payload.password = u.password;
-    const wire = (await this.http.request('POST', '/admv1/users/batch', {
-      bearer: machine,
-      json: { users: [payload] },
-    })) as { items?: { status?: string; membership_id?: string; message?: string }[] };
+    const wire = await this.http.call(
+      (client) =>
+        client.management.users.batchImport({
+          users: [
+            {
+              username: u.username,
+              external_id: u.externalId,
+              member_type: 'EXTERNAL',
+              display_name: u.displayName || undefined,
+              email: u.email || undefined,
+              phone: u.phone || undefined,
+              password: u.password || undefined,
+            },
+          ],
+        }),
+      machine,
+    );
     if (wire.items?.length === 1) {
       const item = wire.items[0]!;
       if (item.status === 'FAILED') {
@@ -566,11 +560,14 @@ export class UiamClient {
   /** 按 external_id 反查 membership uuid；空结果 → 404。 */
   async findUserIdByFilter(externalId: string): Promise<string> {
     const machine = await this.s2s.token();
-    const wire = (await this.http.request(
-      'GET',
-      `/admv1/users?filter=${encodeURIComponent(`external_id==${externalId}`)}&size=1`,
-      { bearer: machine },
-    )) as { data?: { id?: string }[] };
+    const wire = await this.http.call(
+      (client) =>
+        client.management.users.list({
+          filter: 'external_id==' + externalId,
+          size: 1,
+        }),
+      machine,
+    );
     if (!wire.data?.length || !wire.data[0]!.id) {
       throw newIamError(404, 'uiam: external_id 未命中');
     }
@@ -580,10 +577,7 @@ export class UiamClient {
   /** 管理面重置密码（请求体 new_password，与远端服务端 wire 键同名锁死）。 */
   async resetPassword(userId: string, newPassword: string): Promise<void> {
     const machine = await this.s2s.token();
-    await this.http.request('POST', `/admv1/users/${encodeURIComponent(userId)}/reset-password`, {
-      bearer: machine,
-      json: { new_password: newPassword },
-    });
+    await this.http.call((client) => client.management.users.resetPassword(userId, newPassword), machine);
   }
 
   /**
@@ -629,11 +623,7 @@ export class UiamClient {
   async findAgentByExternalId(externalSystem: string, externalAgentId: string): Promise<AgentRecord | null> {
     const machine = await this.s2s.token();
     const filter = `external_agent_system==${externalSystem};external_agent_id==${externalAgentId}`;
-    const wire = (await this.http.request(
-      'GET',
-      `/admv1/agents?filter=${encodeURIComponent(filter)}&size=1`,
-      { bearer: machine },
-    )) as { data?: AgentWire[] };
+    const wire = (await this.http.request('GET', `/admv1/agents?filter=${encodeURIComponent(filter)}&size=1`, { bearer: machine })) as { data?: AgentWire[] };
     if (!wire.data?.length) {
       return null;
     }
@@ -765,40 +755,28 @@ export class UiamClient {
             type: remediation.type ?? '',
             ...(remediation.approval_id != null ? { approvalId: remediation.approval_id } : {}),
             ...(remediation.approval_url != null ? { approvalUrl: remediation.approval_url } : {}),
-            ...(remediation.approver_routing != null
-              ? { approverRouting: remediation.approver_routing }
-              : {}),
+            ...(remediation.approver_routing != null ? { approverRouting: remediation.approver_routing } : {}),
             ...(remediation.sod_enforced != null ? { sodEnforced: remediation.sod_enforced } : {}),
             ...(remediation.args_sha256 != null ? { argsSha256: remediation.args_sha256 } : {}),
             ...(remediation.consent_url != null ? { consentUrl: remediation.consent_url } : {}),
             ...(remediation.provider_code != null ? { providerCode: remediation.provider_code } : {}),
-            ...(remediation.retry_after_seconds != null
-              ? { retryAfterSeconds: remediation.retry_after_seconds }
-              : {}),
+            ...(remediation.retry_after_seconds != null ? { retryAfterSeconds: remediation.retry_after_seconds } : {}),
           }
         : null,
     };
   }
 
   /** 发起用户出站 3LO OAuth 授权（远端出站授权端点）。 */
-  async startOutboundOAuth(
-    userBearer: string,
-    providerCode: string,
-    opts?: { agentUuid?: string; scopes?: string[]; redirectUri?: string },
-  ): Promise<OutboundAuthorizeUrlResult> {
+  async startOutboundOAuth(userBearer: string, providerCode: string, opts?: { agentUuid?: string; scopes?: string[]; redirectUri?: string }): Promise<OutboundAuthorizeUrlResult> {
     const payload: Record<string, unknown> = {};
     if (opts?.agentUuid !== undefined) payload.agent_uuid = opts.agentUuid;
     if (opts?.scopes !== undefined) payload.scopes = opts.scopes;
     if (opts?.redirectUri !== undefined) payload.redirect_uri = opts.redirectUri;
 
-    const wire = (await this.http.request(
-      'POST',
-      `/v1/user/outbound-grants/${encodeURIComponent(providerCode)}/authorize`,
-      {
-        bearer: userBearer,
-        json: payload,
-      },
-    )) as { authorize_url?: string | null; state?: string | null; expires_in?: number | null };
+    const wire = (await this.http.request('POST', `/v1/user/outbound-grants/${encodeURIComponent(providerCode)}/authorize`, {
+      bearer: userBearer,
+      json: payload,
+    })) as { authorize_url?: string | null; state?: string | null; expires_in?: number | null };
 
     return {
       authorizeUrl: wire.authorize_url ?? '',
@@ -841,9 +819,7 @@ export class UiamClient {
     if (args.mandateToken) headers['X-Execution-Mandate'] = args.mandateToken;
     if (args.bizRef) headers['X-Biz-Ref'] = args.bizRef;
     if (args.dpopProof) headers['DPoP'] = args.dpopProof;
-    const body = args.toolName
-      ? { jsonrpc: '2.0', id: '1', method: 'tools/call', params: { name: args.toolName, arguments: args.actionArgs ?? {} } }
-      : undefined;
+    const body = args.toolName ? { jsonrpc: '2.0', id: '1', method: 'tools/call', params: { name: args.toolName, arguments: args.actionArgs ?? {} } } : undefined;
     const wire = (await this.http.request('POST', '/v1/decisions', {
       bearer: args.bearerToken,
       headers,
@@ -905,10 +881,7 @@ export class UiamClient {
   }
 
   /** RAG Post-filter 候选文档批量精筛（远端检索后过滤端点）。 */
-  async ragFilterDocuments(
-    bearer: string,
-    args: RagSearchFilterArgs & { documents: RagDocumentCandidate[] },
-  ): Promise<RagFilterDocumentsResult> {
+  async ragFilterDocuments(bearer: string, args: RagSearchFilterArgs & { documents: RagDocumentCandidate[] }): Promise<RagFilterDocumentsResult> {
     const wire = (await this.http.request('POST', '/v1/authz/rag/filter-documents', {
       bearer,
       json: {
@@ -943,11 +916,7 @@ export class UiamClient {
   }
 
   /** Workload Identity 联邦换票（远端 workload 换票端点）。 */
-  async exchangeWorkloadToken(args: {
-    subjectToken: string;
-    agentCode: string;
-    tenantCode: string;
-  }): Promise<WorkloadTokenExchangeResult> {
+  async exchangeWorkloadToken(args: { subjectToken: string; agentCode: string; tenantCode: string }): Promise<WorkloadTokenExchangeResult> {
     const wire = (await this.http.request('POST', '/oauth2/workload-token', {
       json: {
         subject_token: args.subjectToken,
@@ -1019,11 +988,10 @@ export class UiamClient {
 
   /** 获取 A2A Agent Card（GET /.well-known/agent-card.json）。 */
   async getAgentCard(tenantCode: string, agentCode: string): Promise<Record<string, unknown>> {
-    return (await this.http.request(
-      'GET',
-      `/.well-known/agent-card.json?tenant_code=${encodeURIComponent(tenantCode)}&agent_code=${encodeURIComponent(agentCode)}`,
-      {},
-    )) as Record<string, unknown>;
+    return (await this.http.request('GET', `/.well-known/agent-card.json?tenant_code=${encodeURIComponent(tenantCode)}&agent_code=${encodeURIComponent(agentCode)}`, {})) as Record<
+      string,
+      unknown
+    >;
   }
 
   /** 调整数字员工自主度分级（远端管理面对应端点）。 */
@@ -1052,11 +1020,7 @@ export class UiamClient {
   /** 获取数字员工最小权限收敛建议（远端管理面对应端点）。 */
   async getAgentLeastPrivilege(agentUuid: string): Promise<AgentLeastPrivilegeResult> {
     const token = await this.s2s.token();
-    const wire = (await this.http.request(
-      'GET',
-      `/admv1/agents/${encodeURIComponent(agentUuid)}/least-privilege-recommendations`,
-      { bearer: token },
-    )) as {
+    const wire = (await this.http.request('GET', `/admv1/agents/${encodeURIComponent(agentUuid)}/least-privilege-recommendations`, { bearer: token })) as {
       agent_id?: string;
       agent_code?: string;
       current_autonomy_level?: string;
@@ -1079,11 +1043,7 @@ export class UiamClient {
    * 鉴权语义（由工具提供方的 tool_pep M2M 凭证调用）：默认 S2S 机器令牌，
    * PEP 专属凭证经 opts.bearer 传入。
    */
-  async syncToolProviderManifest(
-    providerCode: string,
-    manifest: ToolProviderManifest,
-    opts?: { bearer?: string },
-  ): Promise<ToolProviderManifestSyncResult> {
+  async syncToolProviderManifest(providerCode: string, manifest: ToolProviderManifest, opts?: { bearer?: string }): Promise<ToolProviderManifestSyncResult> {
     return (await this.http.request('PUT', `/v1/tool-providers/${encodeURIComponent(providerCode)}/manifest`, {
       json: manifest,
       bearer: opts?.bearer ?? (await this.s2s.token()),

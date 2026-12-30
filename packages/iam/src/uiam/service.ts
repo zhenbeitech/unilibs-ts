@@ -49,24 +49,23 @@ import { UiamClient, type LoginResult, type UserInfo } from './client.ts';
 import { S2STokenManager, UiamHttp } from './http.ts';
 import { UiamJwtVerifier } from './jwks.ts';
 
+export type RemoteIdentityClient = Pick<
+  UiamClient,
+  'login' | 'verifyMfa' | 'selectTenant' | 'refresh' | 'logout' | 'permissions' | 'batchImportUser' | 'findUserIdByFilter' | 'resetPassword'
+>;
+export type IdentityTokenVerifier = Pick<UiamJwtVerifier, 'verify'>;
+
 export interface UiamServiceOptions {
   /** 端点投影（测试可注入间谍）。 */
-  client?: UiamClient;
+  client?: RemoteIdentityClient;
   /** JWKS 验签器（测试可注入）。 */
-  verifier?: UiamJwtVerifier;
+  verifier?: IdentityTokenVerifier;
   now?: () => Date;
   /** 远端侧告警出口（典型：建号推送失败——本地投影已写，待补推自愈）。 */
   log?: (msg: string) => void;
 }
 
 const FALLBACK_SESSION_MS = 60 * 60 * 1000;
-
-/** /oauth2/token refresh_token grant 的标准 OAuth2 token 响应（wire snake_case）。 */
-interface RefreshTokenWire {
-  access_token?: string;
-  refresh_token?: string | null;
-  expires_in?: number;
-}
 
 function claimString(claims: Record<string, unknown>, key: string): string {
   const v = claims[key];
@@ -143,9 +142,8 @@ function stripHash(rec: IdentityRecord): Identity {
 export class UiamIamService implements IamService {
   private readonly norm: NormalizedUiamConfig;
   private readonly dir: IdentityStore;
-  private clientOpt?: UiamClient;
-  private httpOpt?: UiamHttp;
-  private verifierOpt?: UiamJwtVerifier;
+  private clientOpt?: RemoteIdentityClient;
+  private verifierOpt?: IdentityTokenVerifier;
   private readonly now: () => Date;
   private readonly log: (msg: string) => void;
   private readonly permCache = new Map<string, { codes: string[]; expiresAtMs: number }>();
@@ -161,21 +159,15 @@ export class UiamIamService implements IamService {
     this.log = opts.log ?? ((msg) => console.warn(msg));
   }
 
-  /** HTTP 底座（client 与 refresh 共用同一实例，wire 行为单源）。 */
-  private get http(): UiamHttp {
-    this.httpOpt ??= new UiamHttp(this.norm);
-    return this.httpOpt;
-  }
-
-  private get client(): UiamClient {
-    this.clientOpt ??= (() => {
-      const http = this.http;
-      return new UiamClient(this.norm, http, new S2STokenManager(http));
-    })();
+  private get client(): RemoteIdentityClient {
+    if (!this.clientOpt) {
+      const http = new UiamHttp(this.norm);
+      this.clientOpt = new UiamClient(this.norm, http, new S2STokenManager(http));
+    }
     return this.clientOpt;
   }
 
-  private get verifier(): UiamJwtVerifier {
+  private get verifier(): IdentityTokenVerifier {
     this.verifierOpt ??= new UiamJwtVerifier(this.norm.jwksUrl, {
       audience: this.norm.audience || undefined,
       issuer: this.norm.issuer || undefined,
@@ -285,10 +277,7 @@ export class UiamIamService implements IamService {
       // 无 membership_uuid 时回退 membership_id / user_id（兼容旧部署与单测）。
       rec = await this.createShadow(
         {
-          userId:
-            claimString(claims, 'membership_uuid') ||
-            claimString(claims, 'membership_id') ||
-            claimString(claims, 'user_id'),
+          userId: claimString(claims, 'membership_uuid') || claimString(claims, 'membership_id') || claimString(claims, 'user_id'),
           username: claimString(claims, 'sub'),
           nickname: '',
           email: claimString(claims, 'email'),
@@ -306,9 +295,7 @@ export class UiamIamService implements IamService {
     }
     // guard 模式（resolvePermissionsOnVerify=false）：宿主自管权限时跳过解析，
     // 消除权限端点故障对验签路径的 403 放大（0.4.4）。
-    const codes = this.norm.resolvePermissionsOnVerify
-      ? await this.resolvePermissions(token, claims)
-      : [];
+    const codes = this.norm.resolvePermissionsOnVerify ? await this.resolvePermissions(token, claims) : [];
     // 平台租户 uuid 瞬态透传（0.4.3，不落影子存储）：宿主按 uuid 解析租户行用。
     const verifyAttrs = { ...(rec.attributes ?? {}) };
     const tenantIdClaim = claimString(claims, 'tenant_id');
@@ -397,29 +384,16 @@ export class UiamIamService implements IamService {
    * （引导重登）；未配置 client 凭证 → 501（能力未装配，不静默降级）。
    */
   async refresh(token: string): Promise<IamSession> {
-    if (!this.norm.clientId || !this.norm.clientSecret) {
-      throw newIamError(501, 'uiam: 未配置 S2S 凭证（clientId/clientSecret），refresh 能力不可用');
-    }
-    const wire = (await this.http.request('POST', '/oidc/token', {
-      form: new URLSearchParams({
-        grant_type: 'refresh_token',
-        client_id: this.norm.clientId,
-        client_secret: this.norm.clientSecret,
-        refresh_token: token,
-      }),
-    })) as RefreshTokenWire;
-    if (!wire.access_token) {
-      throw newIamError(502, 'uiam: refresh 响应缺少 access_token');
-    }
-    const principal = await this.verify(wire.access_token);
-    const ttlMs = (wire.expires_in ?? 0) > 0 ? wire.expires_in! * 1000 : FALLBACK_SESSION_MS;
+    const tokens = await this.client.refresh(token);
+    const principal = await this.verify(tokens.accessToken);
+    const ttlMs = tokens.expiresIn > 0 ? tokens.expiresIn * 1000 : FALLBACK_SESSION_MS;
     const session: IamSession = {
-      token: wire.access_token,
+      token: tokens.accessToken,
       expiresAt: new Date(this.now().getTime() + ttlMs).toISOString(),
       principal,
     };
-    if (wire.refresh_token) {
-      session.refreshToken = wire.refresh_token;
+    if (tokens.refreshToken) {
+      session.refreshToken = tokens.refreshToken;
     }
     return session;
   }
@@ -581,10 +555,7 @@ export class UiamIamService implements IamService {
    * 同源回填 membership uuid；与 register.pushNewUser 的差别在无口令、双键、
    * 空缺补齐。推送/回填失败均仅告警——本地投影已写，待补推自愈。
    */
-  private async pushAndBackfillIdentity(
-    rec: IdentityRecord,
-    req: EnsureIdentityRequest,
-  ): Promise<Identity> {
+  private async pushAndBackfillIdentity(rec: IdentityRecord, req: EnsureIdentityRequest): Promise<Identity> {
     const fields: IdentityUpdate = {};
     // 命中仅回填空缺：既有值为空且请求值非空才进更新（不覆盖宿主既有资料）。
     if (req.displayName && rec.displayName === '') {
@@ -631,7 +602,7 @@ export class UiamIamService implements IamService {
     throw ERR_NOT_IMPLEMENTED;
   }
 
-    /**
+  /**
    * 登录类响应的中间态门（mfa→tenant→space，对位远端服务端 pendingFrom 的判定序）：
    * Login/VerifyMfa/SelectTenant 三口同口径——任一登录类端点都可能回中间态。
    */
@@ -690,7 +661,6 @@ export class UiamIamService implements IamService {
     }
     return session;
   }
-
 
   private async ensureShadow(user: UserInfo, identifier: string): Promise<IdentityRecord> {
     try {

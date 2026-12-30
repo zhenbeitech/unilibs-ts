@@ -2,7 +2,7 @@
  * 远端 JWKS RS256 本地验签（对位 unilibs-go/iam/uiam/jwks.go，TS 用 jose 成熟件
  * 替代 Go 手写验签）。
  *
- * 只认 RS256；exp 校验带 60s 时钟偏差；iss/aud 不校验——租户归属由 service 层
+ * 只认 RS256；exp 校验带 60s 时钟偏差；按配置校验 iss/aud——租户归属由 service 层
  * 的 tenant_code claim 校验兜底。验签失败一律 401；JWKS 端点不可用 503
  * （上游故障与令牌无效是两类错）。
  */

@@ -10,8 +10,8 @@
  *   强制超时；瞬时错误（默认 GET × 408/429/5xx）按 retry.limit 循环重试
  */
 
-import { ApiError } from '@zhenbei/unilibs-utils';
-import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from '@zhenbei/unilibs-utils';
+import { ApiError } from './request/index.js';
+import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from './request/index.js';
 
 // ─── 内部辅助函数 ──────────────────────────────────────────────
 

@@ -1,15 +1,12 @@
 {
   "name": "@zhenbei/unilibs-http",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "oxlint src/ --quiet"
-  },
-  "dependencies": {
-    "@zhenbei/unilibs-utils": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -25,7 +22,7 @@
     "dist",
     "README.md"
   ],
-  "description": "HttpAdapter core: fetch platform implementation, single-flight 401 refresh, token storage, and SSE (zero third-party transport dependencies)",
+  "description": "HTTP adapter contracts, Fetch, token management and SSE",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

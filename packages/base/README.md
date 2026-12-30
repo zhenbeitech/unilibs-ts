@@ -26,3 +26,7 @@ const id = gen.nextId(); // 雪花 ID
 
 const safe = transformBigIntToString({ count: 10n }); // { count: '10' }，可直接 JSON.stringify
 ```
+
+## 0.10
+
+This package includes the former portable utilities, including data transformations, AppError, logging, in-memory storage and plugins. UUID generation defaults to Web Crypto. Hosts without Web Crypto can inject a UUID source into newUuid.

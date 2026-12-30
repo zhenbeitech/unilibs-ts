@@ -1,9 +1,3 @@
-/**
- * 包层级纪律守卫（kernel-layering 模式，同 runtime-kit / utils）。
- * 断言：@zhenbei/unilibs-http 零宿主耦合，不消费组件层（@zhenbei/unilibs-shadcn-ui / ui-kit-antd）。
- * 契约正本在 @zhenbei/unilibs-utils/request（允许依赖），传输实现与鉴权机器在本包。
- */
-
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -45,11 +39,11 @@ function collectImports(dir: string): Map<string, Set<string>> {
 describe('http 层级纪律', () => {
   const imports = collectImports(SRC_ROOT);
 
-  it('不消费组件层（@zhenbei/unilibs-shadcn-ui / @zhenbei/unilibs-ui-kit-antd）', () => {
+  it('only imports declared protocol dependencies', () => {
     const violations: Array<string> = [];
     for (const [file, specs] of imports) {
       for (const spec of specs) {
-        if (spec.startsWith('@zhenbei/unilibs-shadcn-ui')) {
+        if (spec.startsWith('@zhenbei/')) {
           violations.push(`${file.replace(SRC_ROOT, '.')} → ${spec}`);
         }
       }

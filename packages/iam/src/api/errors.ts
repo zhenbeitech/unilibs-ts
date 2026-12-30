@@ -2,12 +2,10 @@
  * IAM 错误体系（对位 unilibs-go/iam/api/errors.go）。
  *
  * IamError 是本 kit 唯一的终态错误类型：code = HTTP 语义状态码，msg = 开发者
- * 诊断文本（不面向终端用户）。宿主异常过滤器（如 @zhenbei/unilibs-rest 的
- * GlobalExceptionFilter）按 statusCodeOf 换算成统一错误体。
+ * 诊断文本（不面向终端用户）。宿主通过 statusCodeOf 取得 HTTP 状态，再交由异常过滤器渲染 Problem。
  *
  * IamPendingError 表示认证流程被中间门拦截（MFA 二次验证 / 多租户选择），
  * 非最终失败：宿主取出 mfaToken / selectionToken 提交对应二次端点。
- * Local 内核暂不产生它（verifyMfa/selectTenant 恒 501），契约先冻结。
  */
 
 /** 本 kit 唯一的终态错误类型（code = HTTP 状态码）。宿主可直接换回自家错误类型。 */

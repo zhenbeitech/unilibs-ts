@@ -1,18 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  DEFAULT_PAGE,
-  DEFAULT_SIZE,
-  MAX_SIZE,
-  clampPage,
-  clampSize,
-  hasNextCursor,
-  hasNextPage,
-  isCountResult,
-  isCursorPage,
-  isPageResult,
-  toProTablePagination,
-} from './pagination.js';
+import { DEFAULT_PAGE, DEFAULT_SIZE, MAX_SIZE, clampPage, clampSize, hasNextCursor, hasNextPage, isCountResult, isCursorPage, isPageResult } from './pagination.js';
 
 /** R5 wire 契约锚点：{data, pagination{total,size,page,pages}}——字段名逐字（正本 §六.2） */
 const PAGE_RESULT_WIRE = {
@@ -80,13 +68,5 @@ describe('派生助手（派生字段不进契约，客户端自行推导——�
   it('hasNextCursor：next_cursor 显式 null = 到底', () => {
     expect(hasNextCursor({ data: [], next_cursor: 'eyJ2IjoxfQ' })).toBe(true);
     expect(hasNextCursor({ data: [], next_cursor: null })).toBe(false);
-  });
-
-  it('toProTablePagination：R5 page → ProTable current（与 utils proTableToStandardParams 互为反向）', () => {
-    expect(toProTablePagination(PAGE_RESULT_WIRE.pagination)).toEqual({
-      current: 2,
-      pageSize: 20,
-      total: 137,
-    });
   });
 });

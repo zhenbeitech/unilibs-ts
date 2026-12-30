@@ -1,7 +1,7 @@
 {
   "name": "@zhenbei/unilibs-iam",
-  "version": "0.9.2",
-  "description": "IAM authentication kit for NestJS services: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling), a NestJS guard skeleton, and a uIAM adapter client",
+  "version": "0.10.0",
+  "description": "Identity contracts, local authentication and optional remote identity and NestJS adapters",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -40,10 +40,14 @@
     "reflect-metadata": "^0.2.2"
   },
   "peerDependencies": {
-    "@nestjs/common": ">=9 <13"
+    "@nestjs/common": ">=9 <13",
+    "@uiam/uiam-sdk-js": "0.3.0"
   },
   "peerDependenciesMeta": {
     "@nestjs/common": {
+      "optional": true
+    },
+    "@uiam/uiam-sdk-js": {
       "optional": true
     }
   },
@@ -51,7 +55,8 @@
     "@nestjs/common": "^12.1.0",
     "@types/node": "^24.0.0",
     "rxjs": "^7.8.2",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "@uiam/uiam-sdk-js": "0.3.0"
   },
   "engines": {
     "node": ">=22"

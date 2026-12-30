@@ -1,40 +1,5 @@
-/**
- * uiam 模式 HTTP 底座与 S2S 机器令牌（对位 unilibs-go/iam/uiam 的 sdkclient 错误
- * 归一与 s2s.go）。
- *
- * - 一切请求默认携带 X-Tenant-Code 头（远端服务端读头解析租户）。
- * - 错误归一：4xx 语义码（400/401/403/404/409）保留原码，5xx 与网络故障/超时/
- *   契约破裂统一 503——上游不可用不是消费者的 4xx。
- * - fetch 可注入（测试）；运行时用全局 fetch（Node >=22）。
- */
-
 import { newIamError } from '../api/errors.ts';
 import type { NormalizedUiamConfig } from './config.ts';
-
-/** 保留语义码的 4xx 白名单；其余 4xx 原码透出。 */
-const KEEPS = new Set([400, 401, 403, 404, 409]);
-
-const MSG_LIMIT = 300;
-
-function clip(msg: string): string {
-  return msg.length > MSG_LIMIT ? msg.slice(0, MSG_LIMIT) : msg;
-}
-
-/** 从错误响应体提取可读信息：message/msg/error 字段或原文。 */
-function extractMsg(raw: string): string {
-  try {
-    const parsed = JSON.parse(raw) as Record<string, unknown>;
-    for (const key of ['message', 'msg', 'error']) {
-      const v = parsed[key];
-      if (typeof v === 'string' && v) {
-        return v;
-      }
-    }
-    return raw;
-  } catch {
-    return raw;
-  }
-}
 
 export interface UiamRequestOpts {
   /** JSON 载荷（自动 application/json）。 */
@@ -47,6 +12,10 @@ export interface UiamRequestOpts {
   headers?: Record<string, string>;
 }
 
+/**
+ * Remote identity adapter. Each operation gets its own SDK token store.
+ * Only the machine credential cache is shared across requests.
+ */
 export class UiamHttp {
   readonly norm: NormalizedUiamConfig;
   private readonly fetchImpl: typeof fetch;
@@ -56,48 +25,39 @@ export class UiamHttp {
     this.fetchImpl = fetchImpl;
   }
 
-  /** 发起请求并解析 JSON 响应；非 2xx/网络故障按模块口径归一为 IamError。 */
-  async request(method: string, path: string, opts: UiamRequestOpts = {}): Promise<unknown> {
-    const headers: Record<string, string> = {
-      'X-Tenant-Code': this.norm.tenantCode,
-      ...opts.headers,
-    };
-    let body: string | undefined;
-    if (opts.json !== undefined) {
-      headers['Content-Type'] = 'application/json';
-      body = JSON.stringify(opts.json);
-    } else if (opts.form !== undefined) {
-      headers['Content-Type'] = 'application/x-www-form-urlencoded';
-      body = opts.form.toString();
-    }
-    if (opts.bearer) {
-      headers.Authorization = `Bearer ${opts.bearer}`;
-    }
-    let res: Response;
-    try {
-      res = await this.fetchImpl(`${this.norm.baseUrl}${path}`, {
-        method,
-        headers,
-        body,
-        signal: AbortSignal.timeout(this.norm.timeoutMs),
-      });
-    } catch {
-      // 网络故障/超时：上游不可用统一 503。
-      throw newIamError(503, 'uiam: 服务不可用');
-    }
-    const raw = await res.text();
-    if (!res.ok) {
-      const msg = clip(extractMsg(raw));
-      if (res.status >= 500) {
-        throw newIamError(503, `uiam: http ${res.status}: ${msg}`);
+  /** @internal Only the implementation depends on the optional SDK's types. */
+  async call<T>(run: (sdk: import('@uiam/uiam-sdk-js').UiamClient) => Promise<T>, bearer?: string): Promise<T> {
+    const sdk = await import('@uiam/uiam-sdk-js').catch((error: unknown) => {
+      if ((error as NodeJS.ErrnoException).code === 'ERR_MODULE_NOT_FOUND') {
+        throw newIamError(500, 'Remote identity requires @uiam/uiam-sdk-js');
       }
-      throw newIamError(res.status, `uiam: ${msg}`);
-    }
+      throw error;
+    });
+    const client = sdk.createClient({
+      baseUrl: this.norm.baseUrl,
+      defaultHeaders: { 'X-Tenant-Code': this.norm.tenantCode },
+      httpAdapter: new sdk.FetchHttpAdapter({ fetchImpl: this.fetchImpl, timeoutMs: this.norm.timeoutMs }),
+    });
+    if (bearer) client.tokens().set(bearer, '');
     try {
-      return JSON.parse(raw) as unknown;
-    } catch {
-      throw newIamError(503, 'uiam: 响应不是合法 JSON');
+      return await run(client);
+    } catch (error) {
+      if (error instanceof sdk.APIError && error.httpStatus >= 400 && error.httpStatus < 500) {
+        throw newIamError(error.httpStatus, 'uiam: ' + error.msg.slice(0, 300));
+      }
+      throw newIamError(503, 'uiam: remote service unavailable or invalid response');
     }
+  }
+
+  /** SDK transport for extensions without a matching typed operation. */
+  async request(method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH' | 'HEAD' | 'OPTIONS', path: string, opts: UiamRequestOpts = {}): Promise<unknown> {
+    return this.call(
+      (client) =>
+        opts.form
+          ? client.doForm(path, Object.fromEntries(opts.form), '', '', undefined, opts.headers ?? null)
+          : client.doWithHeaders(method, path, null, opts.headers ?? null, opts.json, !!opts.bearer),
+      opts.bearer,
+    );
   }
 }
 
@@ -122,14 +82,13 @@ export class S2STokenManager {
     if (this.cachedToken && Date.now() < this.expiresAtMs) {
       return this.cachedToken;
     }
-    const out = (await this.http.request('POST', '/oidc/token', {
-      form: new URLSearchParams({
-        grant_type: 'client_credentials',
+    const out = await this.http.call((client) =>
+      client.authentication.oidc.clientCredentials({
         client_id: clientId,
         client_secret: clientSecret,
       }),
-    })) as { access_token?: string; expires_in?: number };
-    if (!out.access_token) {
+    );
+    if (!out?.access_token) {
       throw newIamError(502, 'uiam: S2S 响应缺少 access_token');
     }
     this.cachedToken = out.access_token;

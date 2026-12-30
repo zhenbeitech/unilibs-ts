@@ -16,7 +16,7 @@
  * 各自为政的并发刷新会互相作废对方刚换到的 token）。
  */
 
-import type { HttpAdapterHooks } from '@zhenbei/unilibs-utils';
+import type { HttpAdapterHooks } from './request/index.js';
 import type { TokenManager } from './token-manager.js';
 
 // token 契约正本在 ./token-manager（TokenStorage/TokenManager/RefreshTokensResult），

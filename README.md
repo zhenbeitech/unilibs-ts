@@ -7,45 +7,37 @@ Part of the [unilibs](https://github.com/zhenbeitech) family: shared
 infrastructure libraries with the same discipline across languages
 (see also `unilibs-go`, `unilibs-kotlin`).
 
-## Shared packages
+## Packages
 
-| Package | Description |
+All names use the npm prefix `@zhenbei/unilibs-`. All twelve packages and the Web family use the same release version.
+
+| Package | Responsibility |
 |---|---|
-| [`@zhenbei/unilibs-utils`](packages/utils/) | Framework-independent HTTP contracts, RSQL, transformations, logging and in-memory plugins. Zero runtime dependencies. |
-| [`@zhenbei/unilibs-design-tokens`](packages/design-tokens/) | Semantic colors, scales and brand palette composition. |
-| [`@zhenbei/unilibs-http`](packages/http/) | Fetch transport, token refresh hooks and SSE. Inject storage outside a browser. |
-| [`@zhenbei/unilibs-http-ky`](packages/http-ky/) | HTTP transport adapter for ky v2. |
-| [`@zhenbei/unilibs-rest-client`](packages/rest-client/) | List queries, pagination, cursors and problem details. |
-| [`@zhenbei/unilibs-dvml-schema`](packages/dvml-schema/) | DVML schemas, built-in material definitions and validation. |
-| [`@zhenbei/unilibs-dvml-core`](packages/dvml-core/) | DVML document normalization, patching and editor operations. |
-| [`@zhenbei/unilibs-form-schema`](packages/form-schema/) | FSML documents, field definitions and submission validation. |
+| [base](packages/base/) | Portable IDs, time and data conversion, error types, logging, storage and plugin primitives |
+| [http](packages/http/) | HTTP contracts, ApiError, Fetch transport, token management and SSE |
+| [http-ky](packages/http-ky/) | Optional ky transport implementing the same adapter contract |
+| [rest](packages/rest/) | Page and cursor envelopes, Problem types and RSQL parser without framework dependencies |
+| [rest-client](packages/rest-client/) | RSQL construction, list queries, pagination helpers and Problem response parsing |
+| [rest-nest](packages/rest-nest/) | NestJS controllers' DTOs, exception filter, serialization, Prisma adapters and outbound client |
+| [testing](packages/testing/) | REST assertions and golden JSON fixtures |
+| [iam](packages/iam/) | Identity contracts and local authentication with optional remote SDK and NestJS integration |
+| [design-tokens](packages/design-tokens/) | Semantic colors, scales and brand palette composition |
+| [dvml-schema](packages/dvml-schema/) | DVML schemas, built-in materials and validation |
+| [dvml-core](packages/dvml-core/) | DVML normalization, patching and editor operations |
+| [form-schema](packages/form-schema/) | FSML documents, field definitions and submission validation |
 
-## Node.js packages
+## Breaking changes in 0.10
 
-| Package | Description |
-|---|---|
-| [`@zhenbei/unilibs-base`](packages/base/) | Foundation primitives: BigInt-safe serialization, Snowflake IDs, lenient ISO-8601 time parsing, uuid, plain-object guards. Zero dependencies. |
-| [`@zhenbei/unilibs-rest`](packages/rest/) | Carrier of the unilibs REST API standard: pagination/cursor envelopes, RSQL query protocol, unified error body, snake_case serialization pipes, OpenAPI snake-case transform, outbound fetch client. |
-| [`@zhenbei/unilibs-testing`](packages/testing/) | Contract assertion helpers and cross-language golden fixtures (envelope/error-body shapes) that guard against implementation drift. |
-| [`@zhenbei/unilibs-iam`](packages/iam/) | IAM authentication kit: frozen contracts (error system, types, permission registry, tier guard), a local engine (bcrypt credentials, opaque/JWT dual tokens, login throttling, MFA/tenant gates), a NestJS guard skeleton, and a uIAM adapter client. |
-
-All packages share a single version and step together (enforced by
-`scripts/check-single-export.mjs`).
-
-## Migration to 0.9
-
-The eight shared packages above moved from unilibs-web with their npm names
-unchanged. All ship compiled ESM and TypeScript declarations. Import the
-package root. The Taro adapter, UI kits and renderers remain in unilibs-web. Read the
-[entry point changes](packages/utils/README.md) before updating imports.
-The web workspace installs matching versions from npm. To test unpublished
-changes, run `pnpm build` and `pnpm pack:local` here and use temporary
-`file:` overrides in the web workspace.
+- Replace `utils` imports with `base` for portable helpers, `http` for HTTP contracts and ApiError, and `rest-client` for RSQL builders. Applications own role-specific predicates and labels.
+- Import LocalTokenStorage from `web-utils`, and ProTable mappings and tableData from `antd-patterns`.
+- Import framework APIs from `rest-nest`. Import Pages, CursorPages, CountResult, parseRsql and protocol types from `rest`. Catch RestInputError outside NestJS. The NestJS exception filter maps this error to 400.
+- Read `pagination.page` in offset responses. Errors use `application/problem+json` with a numeric HTTP status and a separate string code. Migrate numeric application subcodes to named codes before upgrading. Legacy numeric inputs fall back to the HTTP category.
+- Remote IAM requires the optional official SDK. See [IAM](packages/iam/README.md) for installation and credential handling. Local-only deployments require no remote SDK.
 
 ## Distribution
 
 Install the packages you need from the public npm registry. For example,
-a NestJS service can install the REST helpers with `pnpm add @zhenbei/unilibs-rest`.
+a NestJS service can install the REST helpers with `pnpm add @zhenbei/unilibs-rest-nest @zhenbei/unilibs-rest`.
 For a browser or service REST client, see [@zhenbei/unilibs-rest-client](packages/rest-client/).
 
 When migrating from the earlier workspace names, replace `@zhenbei/unilibs-ts-<name>`
@@ -87,7 +79,7 @@ Set `FSML_JVM_ROOT` to the unilibs-dsl-kotlin checkout to include the three opti
 Branch pushes run the build, lint, type checks, tests and archive checks.
 Only a pushed stable version tag such as `v1.2.3` can publish. The tagged
 commit must be on `main` and the version must match every public package.
-Push the matching tag to both repositories. The Web job waits up to ten
+Publish the TypeScript tag first. Verify all pinned versions before pushing the matching Web tag. The Web job waits up to ten
 minutes for the TypeScript dependencies on npm.
 
 Configure each package's npm trusted publisher for

@@ -7,7 +7,7 @@
 
 - `FetchHttpAdapter`：基于 `globalThis.fetch` 的标准实现（超时/重试契约）；
 - `createAuthHooks`：鉴权钩子装配（beforeRequest 注入 Bearer、401 单飞刷新 + 一次重试）；
-- `LocalTokenStorage`：localStorage token 存储层（键名经构造参数注入）；
+- `HttpAdapter`、`ApiError`、`buildRequestHeaders` 和请求上下文类型。
 - `TokenStorage` / `TokenManager`：token 存取与主动刷新契约；
 - `consumeSseStream`：SSE 帧解析（按 `\n\n` 切帧、`data:` 行 JSON 派发）。
 
@@ -20,4 +20,4 @@ const adapter = new FetchHttpAdapter({ baseUrl: 'https://example.org' });
 const page = await adapter.get('/items', { page: 1, size: 20 });
 ```
 
-浏览器默认使用 window.localStorage。Node.js 或 SSR 调用方使用 LocalTokenStorage 时需显式传入存储实现，按会话隔离。
+浏览器存储实现 `LocalTokenStorage` 已移至 `@zhenbei/unilibs-web-utils`。

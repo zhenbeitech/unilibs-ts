@@ -3,3 +3,8 @@ export * from './flex-time.ts';
 export * from './plain-object.ts';
 export * from './snowflake.ts';
 export * from './uuid.ts';
+export * from './data-access.js';
+export * from './errors.js';
+export * from './logger.js';
+export * from './plugin.js';
+export * from './transformers.js';

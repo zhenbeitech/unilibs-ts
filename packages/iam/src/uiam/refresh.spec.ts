@@ -1,6 +1,6 @@
 /**
  * uiam 模式 refresh 测试（0.6.0 契约面）：假远端服务端钉死 wire 契约——
- * POST {baseUrl}/oauth2/token 表单 grant_type=refresh_token + client 凭证 +
+ * POST {baseUrl}/oidc/token 表单 grant_type=refresh_token + client 凭证 +
  * refresh_token，X-Tenant-Code 头，响应 expires_in → expiresAt 映射；
  * 新令牌 principal 经 JWKS verify 全量重建；无效 refresh token 401 透传。
  */
@@ -187,4 +187,27 @@ describe('UiamIamService——refresh（0.6.0 契约面）', () => {
     platform.state.refreshResponse = { refresh_token: 'rt-2', expires_in: 1800 };
     await expectIam(s.refresh('rt-1'), 502);
   });
+});
+
+it('uses the injected remote client for rotation and verifies the new tenant before accepting a session', async () => {
+  const { normalizeUiamConfig } = await import('./config.ts');
+  const { UiamClient } = await import('./client.ts');
+  const { UiamHttp, S2STokenManager } = await import('./http.ts');
+  const config = normalizeUiamConfig({ baseUrl: 'https://example.invalid', tenantCode: 'tenant-a' });
+  const http = new UiamHttp(config);
+  const client = new UiamClient(config, http, new S2STokenManager(http));
+  client.refresh = async (token: string) => ({ accessToken: 'next-' + token, refreshToken: 'rotated', expiresIn: 60 });
+  const service = new UiamIamService(config, new MemoryIdentityStore(), {
+    client,
+    verifier: {
+      verify: async (token: string) => ({
+        sub: 'svc',
+        client_id: 'svc',
+        principal_type: 'machine',
+        tenant_code: token === 'next-first' ? 'tenant-a' : 'tenant-b',
+      }),
+    },
+  });
+  expect(await service.refresh('first')).toMatchObject({ token: 'next-first', refreshToken: 'rotated', principal: { id: 'svc' } });
+  await expect(service.refresh('second')).rejects.toMatchObject({ code: 403 });
 });

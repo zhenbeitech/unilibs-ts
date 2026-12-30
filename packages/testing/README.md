@@ -7,8 +7,8 @@ REST API 标准的契约断言器与跨语言 golden fixtures：把信封/错误
 
 | 导出 | 说明 |
 |---|---|
-| `assertPageResultEnvelope(value, label?)` | 分页信封形状断言：`{data, pagination{total,size,current,pages}}`、`pages = ⌈total/size⌉`、`current ≥ 1`；违反即抛错 |
-| `assertStandardErrorBody(value, label?)` | 统一错误体形状断言 |
+| `assertPageResultEnvelope(value, label?)` | 分页信封形状断言：`{data, pagination{total,size,page,pages}}`、`pages = ⌈total/size⌉`、`page ≥ 1`；违反即抛错 |
+| `assertStandardErrorBody(value, label?)` | Problem 错误体断言，检查 status、字符串 code、时间戳和可选扩展字段 |
 
 ## Golden fixtures（契约）
 

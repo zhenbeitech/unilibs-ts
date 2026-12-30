@@ -1,44 +1,6 @@
-/**
- * 标准列表查询装配（正本 REST_API_STANDARD §四：q / filter / page / size / sort），
- * 后端各栈 rest 模块查询协议（Go rest/query、Kotlin unilibs-query）的前端对应件。
- *
- * rsql 构造实现（buildRsqlFilter/buildRsqlSort/camelToSnake 与 ProTable 参数映射）
- * 的正本暂驻 @zhenbei/unilibs-utils（先于本包存在，消费方在用其根入口）；本模块聚合
- * re-export 该构造面，并补齐「一次装配整组标准 query 参数」的入口 buildListQuery。
- * RSQL 解析器不在本包：前端是构造侧，解析归服务端（正本 §十四）。
- */
-
-import {
-  buildRsqlFilter,
-  buildRsqlSort,
-  camelToSnake,
-  proTableRequestToStandardParams,
-  proTableToStandardParams,
-  type ProTablePagination,
-  type ProTableSorter,
-  type RsqlCondition,
-  type RsqlOp,
-  type RsqlOrGroup,
-  type RsqlSortField,
-  type StandardListParams,
-} from '@zhenbei/unilibs-utils';
-
+import { buildRsqlFilter, buildRsqlSort, type RsqlCondition, type RsqlOrGroup, type RsqlSortField } from './rsql.js';
 import { DEFAULT_PAGE, DEFAULT_SIZE, clampPage, clampSize } from './pagination.js';
-
-export {
-  buildRsqlFilter,
-  buildRsqlSort,
-  camelToSnake,
-  proTableRequestToStandardParams,
-  proTableToStandardParams,
-  type ProTablePagination,
-  type ProTableSorter,
-  type RsqlCondition,
-  type RsqlOp,
-  type RsqlOrGroup,
-  type RsqlSortField,
-  type StandardListParams,
-};
+export * from './rsql.js';
 
 /** 标准列表查询入参（filter/sort 可传预构造串或结构化条件；selector 白名单归服务端） */
 export interface RestListQuery {
@@ -73,14 +35,8 @@ export interface RestListQuery {
  * ```
  */
 export function buildListQuery(query: RestListQuery): Record<string, string> {
-  const filter =
-    typeof query.filter === 'string'
-      ? query.filter.trim()
-      : buildRsqlFilter(query.filter ?? []);
-  const sort =
-    typeof query.sort === 'string'
-      ? query.sort.trim()
-      : buildRsqlSort(query.sort ?? []);
+  const filter = typeof query.filter === 'string' ? query.filter.trim() : buildRsqlFilter(query.filter ?? []);
+  const sort = typeof query.sort === 'string' ? query.sort.trim() : buildRsqlSort(query.sort ?? []);
   const q = query.q?.trim();
 
   const result: Record<string, string> = {

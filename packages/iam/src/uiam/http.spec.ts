@@ -85,24 +85,18 @@ describe('UiamHttp.request', () => {
 
   it('4xx 语义码原样透出（400/401/409）', async () => {
     for (const status of [400, 401, 409]) {
-      const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () =>
-        new Response(JSON.stringify({ message: `boom-${status}` }), { status }),
-      );
+      const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () => new Response(JSON.stringify({ message: `boom-${status}` }), { status }));
       await expectIam(h.request('POST', '/v1/echo'), status);
     }
   });
 
   it('5xx 归一为 503', async () => {
-    const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () =>
-      new Response('server exploded', { status: 500 }),
-    );
+    const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () => new Response('server exploded', { status: 500 }));
     await expectIam(h.request('GET', '/v1/echo'), 503);
   });
 
   it('2xx 但 body 非法 JSON 归一为 503', async () => {
-    const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () =>
-      new Response('<html>not json</html>', { status: 200 }),
-    );
+    const h = new UiamHttp({ ...NORM, baseUrl: fake.url }, async () => new Response('<html>not json</html>', { status: 200 }));
     await expectIam(h.request('GET', '/v1/echo'), 503);
   });
 
@@ -117,9 +111,7 @@ describe('UiamHttp.request', () => {
   });
 
   it('超时归一为 503', async () => {
-    const slow = await startFake(
-      () => new Promise((wake) => setTimeout(() => wake({ status: 200, body: {} }), 500)),
-    );
+    const slow = await startFake(() => new Promise((wake) => setTimeout(() => wake({ status: 200, body: {} }), 500)));
     try {
       const h = new UiamHttp({ ...NORM, baseUrl: slow.url, timeoutMs: 50 });
       await expectIam(h.request('GET', '/v1/ping'), 503);
@@ -131,11 +123,7 @@ describe('UiamHttp.request', () => {
 
 describe('S2STokenManager', () => {
   it('成功取令牌并缓存（两次调用只打一次 /oidc/token）', async () => {
-    const fake = await startFake((req) =>
-      req.url === '/oidc/token'
-        ? { status: 200, body: { access_token: 'mt-1', expires_in: 3600 } }
-        : { status: 200, body: {} },
-    );
+    const fake = await startFake((req) => (req.url === '/oidc/token' ? { status: 200, body: { access_token: 'mt-1', expires_in: 3600 } } : { status: 200, body: {} }));
     try {
       const http = new UiamHttp({
         ...NORM,
@@ -152,6 +140,8 @@ describe('S2STokenManager', () => {
       expect(hit.headers['content-type']).toContain('application/x-www-form-urlencoded');
       expect(hit.headers['x-tenant-code']).toBe('t1');
       expect(hit.body).toContain('grant_type=client_credentials');
+      expect(hit.headers.authorization).toMatch(/^Basic /);
+      expect(new URLSearchParams(hit.body).has('client_secret')).toBe(false);
     } finally {
       await fake.close();
     }
@@ -160,9 +150,7 @@ describe('S2STokenManager', () => {
   it('S2S 凭证被拒归一为 401', async () => {
     const fake = await startFake(() => ({ status: 401, body: { message: 'bad secret' } }));
     try {
-      const s2s = new S2STokenManager(
-        new UiamHttp({ ...NORM, baseUrl: fake.url, clientId: 'svc', clientSecret: 'wrong' }),
-      );
+      const s2s = new S2STokenManager(new UiamHttp({ ...NORM, baseUrl: fake.url, clientId: 'svc', clientSecret: 'wrong' }));
       const err = s2s.token();
       await expectIam(err, 401);
     } finally {
@@ -184,9 +172,7 @@ describe('S2STokenManager', () => {
   it('响应缺 access_token 归一为 502（契约破裂显式暴露）', async () => {
     const fake = await startFake(() => ({ status: 200, body: { foo: 1 } }));
     try {
-      const s2s = new S2STokenManager(
-        new UiamHttp({ ...NORM, baseUrl: fake.url, clientId: 'svc', clientSecret: 'sec' }),
-      );
+      const s2s = new S2STokenManager(new UiamHttp({ ...NORM, baseUrl: fake.url, clientId: 'svc', clientSecret: 'sec' }));
       const p = s2s.token();
       let err: unknown;
       try {

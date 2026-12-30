@@ -1,13 +1,7 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  ACCESS_TOKEN_TYPE,
-  TOKEN_EXCHANGE_GRANT_TYPE,
-  UiamAgentClient,
-  UiamCaepVerifier,
-  UiamTokenExchangeClient,
-} from './agent.ts';
+import { ACCESS_TOKEN_TYPE, TOKEN_EXCHANGE_GRANT_TYPE, UiamAgentClient, UiamCaepVerifier, UiamTokenExchangeClient } from './agent.ts';
 import type { UiamConfig } from './config.ts';
 
 const BASE_CONFIG: UiamConfig = {
@@ -27,7 +21,7 @@ function jsonResponse(body: unknown, status = 200): Response {
 describe('UiamTokenExchangeClient', () => {
   it('exchanges delegated human token with target_agent_uuid and resource', async () => {
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-      const params = new URLSearchParams(String(init?.body ?? ''));
+      const params = new URLSearchParams(await new Response(init?.body).text());
       expect(params.get('grant_type')).toBe(TOKEN_EXCHANGE_GRANT_TYPE);
       expect(params.get('subject_token')).toBe('human-jwt');
       expect(params.get('subject_token_type')).toBe(ACCESS_TOKEN_TYPE);
@@ -56,7 +50,7 @@ describe('UiamTokenExchangeClient', () => {
 
   it('exchanges B9 external execution token with optional target_agent_uuid and extra_claims', async () => {
     const fetchMock = vi.fn(async (_url: string | URL | Request, init?: RequestInit) => {
-      const params = new URLSearchParams(String(init?.body ?? ''));
+      const params = new URLSearchParams(await new Response(init?.body).text());
       expect(params.get('principal_type')).toBe('workflow-runner');
       expect(params.get('principal_id')).toBe('run-uuid-9');
       expect(params.get('tenant_id')).toBe('tenant-uuid-1');
@@ -90,8 +84,7 @@ describe('UiamAgentClient', () => {
       if (url.endsWith('/oidc/token')) {
         return jsonResponse({ access_token: 's2s-token', expires_in: 600 });
       }
-      const parsedBody =
-        typeof init?.body === 'string' && init.body.startsWith('{') ? JSON.parse(init.body) : init?.body;
+      const parsedBody = init?.body ? await new Response(init.body).json() : undefined;
       calls.push({ url, method, auth: headers.Authorization, body: parsedBody });
 
       if (url.endsWith('/v1/authz/decisions')) {
@@ -206,7 +199,7 @@ describe('UiamAgentClient.authorizeOutbound', () => {
       if (url.endsWith('/oidc/token')) {
         return jsonResponse({ access_token: 's2s-token', expires_in: 600 });
       }
-      calls.push({ url, body: JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown> });
+      calls.push({ url, body: JSON.parse(await new Response(init?.body).text()) as Record<string, unknown> });
       return jsonResponse(OUTBOUND_FIXTURE);
     });
 
@@ -228,7 +221,7 @@ describe('UiamAgentClient.authorizeOutbound', () => {
       if (String(input).endsWith('/oidc/token')) {
         return jsonResponse({ access_token: 's2s-token', expires_in: 600 });
       }
-      captured = JSON.parse(String(init?.body ?? '{}')) as Record<string, unknown>;
+      captured = JSON.parse(await new Response(init?.body).text()) as Record<string, unknown>;
       return jsonResponse(OUTBOUND_FIXTURE);
     });
 

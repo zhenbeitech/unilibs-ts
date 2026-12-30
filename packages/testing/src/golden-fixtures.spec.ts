@@ -37,3 +37,8 @@ describe('golden fixtures：跨语言契约锚点', () => {
     expect(golden.withoutTrace).not.toHaveProperty('trace_id');
   });
 });
+
+it('rejects the former numeric error and the former current field', () => {
+  expect(() => assertStandardErrorBody({ code: 400, msg: 'bad' })).toThrow();
+  expect(() => assertPageResultEnvelope({ data: [], pagination: { current: 1, size: 10, total: 0, pages: 0 } })).toThrow();
+});

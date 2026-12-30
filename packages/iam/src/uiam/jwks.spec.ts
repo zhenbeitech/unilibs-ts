@@ -47,11 +47,9 @@ describe('UiamJwtVerifier', () => {
     await closeSrv();
   });
 
-  async function sign(claims: Record<string, unknown>,alg: 'RS256' | 'HS256' = 'RS256', kid: string = KID): Promise<string> {
+  async function sign(claims: Record<string, unknown>, alg: 'RS256' | 'HS256' = 'RS256', kid: string = KID): Promise<string> {
     if (alg === 'HS256') {
-      return new SignJWT(claims)
-        .setProtectedHeader({ alg, kid })
-        .sign(new TextEncoder().encode('hs-secret'));
+      return new SignJWT(claims).setProtectedHeader({ alg, kid }).sign(new TextEncoder().encode('hs-secret'));
     }
     return new SignJWT(claims).setProtectedHeader({ alg, kid }).sign(keyPair.privateKey);
   }
@@ -68,7 +66,9 @@ describe('UiamJwtVerifier', () => {
   it('签名篡改归一为 401', async () => {
     const token = await sign({ sub: 'u1' });
     const parts = token.split('.');
-    const forged = `${parts[0]}.${parts[1]}.${parts[2]!.slice(0, -2)}xy`;
+    const signature = Buffer.from(parts[2]!, 'base64url');
+    signature[0] = signature[0]! ^ 1;
+    const forged = `${parts[0]}.${parts[1]}.${signature.toString('base64url')}`;
     await expectIam(new UiamJwtVerifier(jwksUrl).verify(forged), 401);
   });
 

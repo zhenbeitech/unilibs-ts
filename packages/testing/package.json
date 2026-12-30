@@ -1,7 +1,7 @@
 {
   "name": "@zhenbei/unilibs-testing",
-  "version": "0.9.2",
-  "description": "Contract assertion helpers and cross-language golden fixtures for the unilibs REST API standard (envelope/error-body shapes, guards against implementation drift)",
+  "version": "0.10.0",
+  "description": "REST contract assertions and golden fixtures",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

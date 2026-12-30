@@ -1,6 +1,6 @@
 {
   "name": "@zhenbei/unilibs-rest-client",
-  "version": "0.9.2",
+  "version": "0.10.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -16,7 +16,7 @@
     "lint": "oxlint src/ --quiet"
   },
   "dependencies": {
-    "@zhenbei/unilibs-utils": "workspace:*"
+    "@zhenbei/unilibs-rest": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
@@ -26,7 +26,7 @@
     "dist",
     "README.md"
   ],
-  "description": "REST standard protocol package: problem+json error parsing, pagination/cursor/count envelopes, and q/filter/page/size/sort list query assembly",
+  "description": "REST response parsing and list query construction",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

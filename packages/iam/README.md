@@ -5,6 +5,19 @@ unilibs IAM 认证域 kit 的 TS 实现——**契约 + local/uiam 双实现**�
 认证权威）三层。REST_API_STANDARD §九（认证与安全）在 NestJS 侧的执行载体：
 认证标准「靠 import 成立，不靠审计成立」。
 
+## Remote mode in 0.10
+
+Install `@uiam/uiam-sdk-js@0.3.0` alongside this package when using remote authentication.
+The adapter loads the SDK on demand. Local deployments do not need it.
+Each SDK operation has its own token store. The SDK handles login, MFA, tenant selection, logout,
+OIDC grants and user administration. Machine grants use client_secret_basic. Refresh uses
+client_secret_post. Check the server client registration before upgrading.
+The adapter maps responses to IamService, enforces tenant membership, handles identity projections
+and verifies tokens locally using jose with the configured issuer and audience checks.
+Applications can inject RemoteIdentityClient and IdentityTokenVerifier through UiamServiceOptions.
+The service verifies the new access token after every refresh. Applications may also implement
+IamService directly and supply it to the Nest guard.
+
 ## 导入口（0.4.0 单一导出）
 
 | 口 | 内容 |
@@ -60,7 +73,7 @@ class TicketController { /* handler 里 getPrincipal(request) 取主体 */ }
   `selectTenant` 经 `resolveMembershipContext` 归属校验（未命中/停用 → 404，fail-closed）后
   冻结 `tenantCode` 签会话；token 重放/过期 → 401。未装配恒 501，绝不静默降级。
 - **refresh（0.6.0）**：入 `IamService` 契约面。local = 会话存在则 touch 滑动、同 token 重建返回
-  （过期/未知 → 401；无 toucher 能力则仅校验未过期）；uiam = `POST {baseUrl}/oauth2/token`
+  （过期/未知 → 401；无 toucher 能力则仅校验未过期）；uiam = `POST {baseUrl}/oidc/token`
   `grant_type=refresh_token`，`expires_in` → `expiresAt` 映射。
 - **RS256 执行令牌（0.7.0）**：`loadRs256KeyMaterial(pem)` 装载 PKCS#8 私钥（坏 PEM → 400），
   产出 `kid`（公钥 SPKI DER 的 SHA-256 hex 前 16 位，同钥稳定）+ `publicKeyJwk`（喂宿主

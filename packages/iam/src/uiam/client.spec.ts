@@ -88,11 +88,18 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
         } else if (path === '/v1/logout') {
           json({});
         } else if (path === '/v1/user/permissions') {
+          if (bearer === 'Bearer wrapped') {
+            json({ data: [{ code: 'item:list' }] });
+            return;
+          }
           if (!bearer.includes('at-1')) {
             json({ message: 'unauthorized' }, 401);
             return;
           }
-          json([{ id: 'p1', code: 'doc:read', name: '读' }, { id: 'p2', code: '', name: '空码' }]);
+          json([
+            { id: 'p1', code: 'doc:read', name: '读' },
+            { id: 'p2', code: '', name: '空码' },
+          ]);
         } else if (path === '/admv1/users/batch') {
           if (!bearer.includes('mt-1')) {
             json({ message: 'machine only' }, 401);
@@ -129,9 +136,7 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
               application_id: 'app-uuid-1',
               allow_delegation: true,
               max_delegation_depth: 2,
-              external_agent: reqBody.external_agent_id
-                ? { system: reqBody.external_agent_system ?? 'example', id: reqBody.external_agent_id }
-                : null,
+              external_agent: reqBody.external_agent_id ? { system: reqBody.external_agent_system ?? 'example', id: reqBody.external_agent_id } : null,
               aic: null,
               template: { uuid: 'tpl-1', code: 'customer-service', name: '客服', version: '1.0.0' },
               tenant_id: 'tenant-uuid-1',
@@ -321,13 +326,24 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
       user: null,
     };
     let call = 0;
-    const stub = new UiamHttp(norm, async () => new Response(JSON.stringify(call++ === 0 ? wire : {
-      ...LOGIN_WIRE,
-      requires_tenant_selection: true,
-      selection_token: 'stk',
-      available_tenants: [{ id: 't1', code: 't1', name: '租户一', logo: null }],
-      user: null,
-    }), { status: 200 }));
+    const stub = new UiamHttp(
+      norm,
+      async () =>
+        new Response(
+          JSON.stringify(
+            call++ === 0
+              ? wire
+              : {
+                  ...LOGIN_WIRE,
+                  requires_tenant_selection: true,
+                  selection_token: 'stk',
+                  available_tenants: [{ id: 't1', code: 't1', name: '租户一', logo: null }],
+                  user: null,
+                },
+          ),
+          { status: 200 },
+        ),
+    );
     const c = new UiamClient(norm, stub, new S2STokenManager(stub));
     const mfa = await c.login('zhang', 'pw');
     expect(mfa.requiresMfa).toBe(true);
@@ -378,6 +394,11 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
     expect(hit.auth).toBe('Bearer at-1');
   });
 
+  it('isolates two bearer tokens and accepts both SDK and legacy permission responses', async () => {
+    const adapter = client();
+    expect(await Promise.all([adapter.permissions('wrapped'), adapter.permissions('at-1')])).toEqual([['item:list'], ['doc:read']]);
+  });
+
   it('permissions：GET /v1/user/permissions 提取 code（空码剔除）', async () => {
     const codes = await client().permissions('at-1');
     expect(codes).toEqual(['doc:read']);
@@ -397,15 +418,17 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
     const hit = hits.at(-1)!;
     expect(hit.auth).toBe('Bearer mt-1');
     expect(hit.body).toEqual({
-      users: [{
-        username: 'zhang',
-        external_id: 'e1',
-        display_name: '老张',
-        email: 'z@x.io',
-        phone: '13800000000',
-        member_type: 'EXTERNAL',
-        password: 'pw',
-      }],
+      users: [
+        {
+          username: 'zhang',
+          external_id: 'e1',
+          display_name: '老张',
+          email: 'z@x.io',
+          phone: '13800000000',
+          member_type: 'EXTERNAL',
+          password: 'pw',
+        },
+      ],
     });
   });
 
@@ -415,10 +438,16 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
       if (String(input).includes('/oidc/token')) {
         return new Response(JSON.stringify({ access_token: 'mt-1', expires_in: 3600 }), { status: 200 });
       }
-      return new Response(JSON.stringify({
-        total: 1, created: 0, existed: 0, failed: 1,
-        items: [{ external_id: 'e1', username: 'zhang', status: 'FAILED', membership_id: '', message: '用户名冲突' }],
-      }), { status: 200 });
+      return new Response(
+        JSON.stringify({
+          total: 1,
+          created: 0,
+          existed: 0,
+          failed: 1,
+          items: [{ external_id: 'e1', username: 'zhang', status: 'FAILED', membership_id: '', message: '用户名冲突' }],
+        }),
+        { status: 200 },
+      );
     });
     const c = new UiamClient(norm, h, new S2STokenManager(h));
     await expectIam(c.batchImportUser({ username: 'zhang', externalId: 'e1' }), 409);
@@ -630,9 +659,7 @@ describe('UiamClient（wire 契约对位 Go kit 同类实现，snake_case ↔ ca
       // body 即 manifest 对象本身（键名逐键 wire snake_case）
       expect(hit.body).toEqual(MANIFEST);
       expect((hit.body as Record<string, unknown>).schema_version).toBe('utis/1.0');
-      expect(
-        (hit.body as { tools: { outbound_provider_code?: string }[] }).tools[0]?.outbound_provider_code,
-      ).toBe('example-crm');
+      expect((hit.body as { tools: { outbound_provider_code?: string }[] }).tools[0]?.outbound_provider_code).toBe('example-crm');
       // 默认 S2S 机器令牌（tool_pep M2M 面）
       expect(hit.auth).toBe('Bearer mt-1');
       // 响应 6 键样例逐键断言

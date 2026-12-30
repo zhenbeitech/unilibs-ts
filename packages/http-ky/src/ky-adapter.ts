@@ -8,9 +8,9 @@
  */
 
 import ky, { isHTTPError } from 'ky';
-import { ApiError } from '@zhenbei/unilibs-utils';
+import { ApiError } from '@zhenbei/unilibs-http';
 import type { KyInstance, Options as KyOptions } from 'ky';
-import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from '@zhenbei/unilibs-utils';
+import type { ApiRequestConfig, HttpAdapter, HttpAdapterOptions, RequestHookContext, ResponseHookContext } from '@zhenbei/unilibs-http';
 
 // ─── 辅助：将 ky Headers 转为 plain object ─────────────────
 

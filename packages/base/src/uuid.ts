@@ -1,11 +1,4 @@
-import { randomUUID } from 'node:crypto';
-
-/**
- * 对外资源标识统一 uuid v4（REST_API_STANDARD §二.3）
- *
- * 家族对位物：unilibs-go/base 的 NewUUID。薄封装 node:crypto.randomUUID，
- * 提供单点（未来若需要 uuid v7 等形态只改这里）。
- */
-export function newUuid(): string {
+/** RFC 4122 v4. Hosts without Web Crypto can inject their UUID source. */
+export function newUuid(randomUUID: () => string = () => globalThis.crypto.randomUUID()): string {
   return randomUUID();
 }

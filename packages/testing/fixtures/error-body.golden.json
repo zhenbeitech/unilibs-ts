@@ -1,5 +1,20 @@
 {
-  "$comment": "统一错误体 golden 样例（REST_API_STANDARD §八）。键集 ⊆ {code,msg,trace_id}；业务子码 5 位形态（40901 = HTTP 409 + 子码 01）。",
-  "withTrace": { "code": 40901, "msg": "capability not enabled: wecom", "trace_id": "req-7f3a2b" },
-  "withoutTrace": { "code": 400, "msg": "手机号格式非法" }
+  "withTrace": {
+    "type": "/errors/conflict",
+    "title": "Conflict",
+    "status": 409,
+    "detail": "Resource already exists",
+    "code": "conflict",
+    "instance": "/items#req-123",
+    "trace_id": "req-123",
+    "timestamp": "2026-01-01T00:00:00.000Z"
+  },
+  "withoutTrace": {
+    "type": "/errors/bad_request",
+    "title": "Bad Request",
+    "status": 400,
+    "detail": "Invalid value",
+    "code": "bad_request",
+    "timestamp": "2026-01-01T00:00:00.000Z"
+  }
 }

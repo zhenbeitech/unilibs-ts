@@ -16,7 +16,7 @@
   "scripts": {
     "build": "pnpm -r build && node scripts/check-shared.mjs",
     "typecheck": "pnpm -r typecheck",
-    "test": "vitest run",
+    "test": "node --test scripts/package-boundaries.test.mjs && vitest run",
     "lint": "oxlint packages/*/src --quiet && node scripts/check-single-export.mjs",
     "format": "oxfmt packages/*/src",
     "publish:dist": "node scripts/publish-dist.mjs",

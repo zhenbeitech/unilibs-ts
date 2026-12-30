@@ -1,4 +1,4 @@
-import { BadRequestException } from '@nestjs/common';
+import { RestInputError } from '../input-error.ts';
 // rsql
 import { RSQL_MAX_DEPTH, RSQL_MAX_LENGTH_BYTES, RSQL_MAX_NODES, RSQL_OPERATOR_LABEL, RSQL_TEXT_OPERATORS } from './rsql-types.ts';
 import type { RsqlComparison, RsqlNode, RsqlOperator, RsqlWhitelist } from './rsql-types.ts';
@@ -29,12 +29,12 @@ const SELECTOR_CHAR = /[A-Za-z0-9_.-]/;
 /** 裸值终止字符：保留字符 + 引号 + 空白；* 仅在 == 通配场景放行 */
 const VALUE_TERMINATOR = /[();,="\s]/;
 
-function syntaxError(): BadRequestException {
-  return new BadRequestException('Invalid RSQL filter syntax');
+function syntaxError(): RestInputError {
+  return new RestInputError('Invalid RSQL filter syntax');
 }
 
-function tooComplex(): BadRequestException {
-  return new BadRequestException('filter is too complex');
+function tooComplex(): RestInputError {
+  return new RestInputError('filter is too complex');
 }
 
 class RsqlParser {
@@ -47,7 +47,7 @@ class RsqlParser {
   ) {}
 
   static parse(filter: string, whitelist: RsqlWhitelist): RsqlNode {
-    if (Buffer.byteLength(filter, 'utf8') > RSQL_MAX_LENGTH_BYTES) {
+    if (new TextEncoder().encode(filter).length > RSQL_MAX_LENGTH_BYTES) {
       throw tooComplex();
     }
     const parser = new RsqlParser(filter, whitelist);
@@ -125,13 +125,13 @@ class RsqlParser {
   private assertAllowed(selector: string, operator: RsqlOperator): void {
     const spec = this.whitelist.selectors[selector];
     if (!spec) {
-      throw new BadRequestException(`filter 包含未知的筛选字段: ${selector}`);
+      throw new RestInputError(`filter 包含未知的筛选字段: ${selector}`);
     }
     if (this.whitelist.operators && !this.whitelist.operators.includes(operator)) {
-      throw new BadRequestException(`filter 不支持操作符: ${RSQL_OPERATOR_LABEL[operator]}`);
+      throw new RestInputError(`filter 不支持操作符: ${RSQL_OPERATOR_LABEL[operator]}`);
     }
     if (spec.operators && !spec.operators.includes(operator)) {
-      throw new BadRequestException(`filter 字段 ${selector} 不支持操作符: ${RSQL_OPERATOR_LABEL[operator]}`);
+      throw new RestInputError(`filter 字段 ${selector} 不支持操作符: ${RSQL_OPERATOR_LABEL[operator]}`);
     }
   }
 
@@ -225,7 +225,7 @@ class RsqlParser {
  *
  * @param filter    非空白 RSQL 原文（空白由 parsePageQuery 视为未传，不会传到这里）
  * @param whitelist 资源 selector/operator 白名单
- * @throws BadRequestException 语法/护栏/白名单违规一律 400（规范错误体由全局过滤器渲染）
+ * @throws RestInputError 语法/护栏/白名单违规一律 400（规范错误体由全局过滤器渲染）
  */
 export function parseRsql(filter: string, whitelist: RsqlWhitelist): RsqlNode {
   return RsqlParser.parse(filter, whitelist);
